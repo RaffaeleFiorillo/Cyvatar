@@ -1,9 +1,10 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Cyvatar.src.GameScenes;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using Cyvatar.src.GameScenes;
 
 namespace Cyvatar.src
 {
@@ -12,6 +13,8 @@ namespace Cyvatar.src
     /// </summary>
     public class GameSceneManager : Game
     {
+        #region Properties
+
         /// <summary>
         /// This game uses the MonoGame framework and builds upon it. This property brings some graphic related functionalities from that foundation.
         /// </summary>
@@ -38,6 +41,11 @@ namespace Cyvatar.src
         private GameScene _currentGameScene;
 
         /// <summary>
+        /// The GameSceneManager acts as a StateMachine, treating the CurrentGameScene according to the state it is in.
+        /// </summary>
+        private GameSceneState CurrentGameSceneState;
+
+        /// <summary>
         /// Total Width of the Screen (Pixels).
         /// </summary>
         public const int ScreenWidth = 1920;
@@ -51,6 +59,8 @@ namespace Cyvatar.src
         /// Amount of frames being displayed every second.
         /// </summary>
         public const float FPS = 60f;
+
+        #endregion Properties
 
         public GameSceneManager()
         {
@@ -69,14 +79,16 @@ namespace Cyvatar.src
             _graphics.ApplyChanges();
         }
 
+        /// <summary>
+        /// This is the Method that is called the first time the Game is executed.
+        /// </summary>
         protected override void Initialize()
         {
             GameGraphicsDevice = GraphicsDevice;
             // Register all interfaces
             RegisterGameScene(new BattleScene(GraphicsDevice));
-
-            // set up the initial GameScene (Should be MainMenu)
-            ChangeGameScene();
+            _currentGameScene = _gameScenes[NextGameScene];
+            CurrentGameSceneState = GameSceneState.Loading;
 
             GraphicManager.Screen = new SpriteBatch(GraphicsDevice);
 
@@ -91,25 +103,41 @@ namespace Cyvatar.src
             _gameScenes[gameInterface.Link] = gameInterface;
         }
 
-        public void ChangeGameScene()
-        {
-            if (!_gameScenes.ContainsKey(NextGameScene))
-                throw new Exception($"GameScene not found: {NextGameScene.ToString()}");
-
-            _currentGameScene = _gameScenes[NextGameScene];
-
-            // Try including an assincronous way to load GameScenes when needed.
-            _currentGameScene.LoadContent();   // Optional
-        }
-
         protected override void Update(GameTime gameTime)
         {
-            // Let the current interface update
-            _currentGameScene.Update(gameTime);
+            switch (CurrentGameSceneState)
+            {
+                case GameSceneState.Unloaded:
+                    _currentGameScene.LoadContent();
+                    CurrentGameSceneState = GameSceneState.Loading;
+                    break;
 
-            // Check if it wants to switch
-            if (_currentGameScene.HasEnded)
-                ChangeGameScene();
+                case GameSceneState.Loading:
+                    // LoadingGameScene.Update();
+
+                    if (true) // CurrentGameScene.HasBeenLoaded
+                        CurrentGameSceneState = GameSceneState.Running;
+                    break;
+
+                case GameSceneState.Running:
+                    // The Scene does its thing.
+                    _currentGameScene.Update(gameTime);
+
+                    // Check if the current Scene has ended. If so, switch State
+                    if (_currentGameScene.HasEnded)
+                        CurrentGameSceneState = GameSceneState.Ended;
+                    break;
+
+                case GameSceneState.Ended:
+                    // LoadingGameScene.Update();
+
+                    if (!_gameScenes.ContainsKey(NextGameScene))
+                        throw new Exception($"GameScene not found: {NextGameScene.ToString()}");
+
+                    _currentGameScene = _gameScenes[NextGameScene];
+                    CurrentGameSceneState = GameSceneState.Unloaded;
+                    break;
+            }
 
             base.Update(gameTime);
         }
@@ -117,17 +145,65 @@ namespace Cyvatar.src
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
-
             GraphicManager.Screen.Begin();
-            _currentGameScene.Draw();
+
+            switch (CurrentGameSceneState)
+            {
+                case GameSceneState.Unloaded:
+                    // LoadingGameScene.Draw();
+                    break;
+
+                case GameSceneState.Loading:
+                    // LoadingGameScene.Draw();
+                    break;
+
+                case GameSceneState.Running:
+                    _currentGameScene.Draw();
+                    break;
+
+                case GameSceneState.Ended:
+                    // LoadingGameScene.Draw();
+                    break;
+            }
             GraphicManager.Screen.End();
 
             base.Draw(gameTime);
         }
 
+        /// <summary>
+        /// Called by Scenes to load images.
+        /// </summary>
+        /// <param name="path">Relative Path to the Image. It automatically starts the Path from the Content/Image/ directory.</param>
+        /// <param name="size">The required Width and Height of the Image. When given, the image is rescaled to have this size.</param>
+        /// <param name="scale">When given, the image is scaled up to this percentage size. 1.0 = 100%; 0.5 = 50%; etc.</param>
+        /// <returns>The Loaded image.</returns>
         public static Texture2D LoadImage(string path, Vector2? size = null, float scale = 1.0f)
         {
             return GraphicManager.LoadImage(GameGraphicsDevice, path, size, scale);
         }
     }
+
+
+    internal enum GameSceneState
+    {
+        Unloaded,
+        Loading,
+        Running,
+        Ended
+    }
 }
+/// <summary>
+/// GameSceneManager.Update()
+/// GameSceneState == Loading:
+///    If when finished counting the scene is ready: GameSceneState = Running;
+/// Else: Continue Loading and When finished: GameSceneState = Running;
+/// LoadingScene.Update();
+/// LoadingScene.Draw();
+/// GameSceneState == Running:
+/// GameScene.Update();
+/// GameScene.Draw();
+/// GameSceneState == Ended:
+///    Prepare to Switch to CurrentGameScene.NextScene;
+/// SaveGameSession();
+/// GameSceneState = Loading;
+/// </summary>
