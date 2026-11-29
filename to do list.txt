@@ -25,3 +25,25 @@ This table shows stuff to be done in the future (to expand the game or to fix bu
 -------------------------------------------------------------------------------------------------------------------------
   10 | Implement Enemy Vision to improve action making decisions                         |  Done   |      5       |  5  |
 -------------------------------------------------------------------------------------------------------------------------
+  11 | Implement Effects. When Warrior steps on a cell with an effect, it is applied     |  Done   |      5       |  4  |
+-------------------------------------------------------------------------------------------------------------------------
+  12 | Implement BattleField Generator.                                                  |  Done   |      6       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
+  13 | Assyncronous Loading of a GameScene.                                              | Pendent |      6       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
+
+13 -> 
+GameSceneManager.Update()
+	GameSceneState == Loading:
+		Start Loading while you count till x seconds;
+		If when finished counting the scene is ready: GameSceneState = Running;
+		Else: Continue Loading and When finished: GameSceneState = Running;
+		LoadingScene.Update();
+		LoadingScene.Draw();
+	GameSceneState == Running:
+		GameScene.Update();
+		GameScene.Draw();
+	GameSceneState == Ended:
+		Prepare to Switch to CurrentGameScene.NextScene;
+		SaveGameSession();
+		GameSceneState = Loading;
