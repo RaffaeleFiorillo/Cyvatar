@@ -3,9 +3,9 @@ using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using System.Diagnostics;
 using System.IO;
+using Cyvatar.src.Utils;
 
 namespace Cyvatar.src.Battle.Warriors
 {
@@ -15,8 +15,8 @@ namespace Cyvatar.src.Battle.Warriors
 
         public SpearGoblin() : base(
             GoblinType.SpearGoblin,
-            5, // Random.Shared.Next(5, 8),
-            Random.Shared.Next(0, 3),
+            5, // Random.RandRanget(5, 8),
+            Random.RandRange(0, 3),
             _imageScale, 
             100
         )

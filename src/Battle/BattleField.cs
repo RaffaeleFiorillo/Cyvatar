@@ -25,6 +25,7 @@ namespace Cyvatar.src.Battle
 
         // Game Actors
         private BasePlayer _player;
+        // private EnemyGenerator _enemyGenerator;
         public static List<Enemy> Enemies = new List<Enemy>();
         public static List<Damager> Damagers = new List<Damager>();
         public static List<FieldCellEffect> FieldEffects = new List<FieldCellEffect>();
@@ -39,6 +40,7 @@ namespace Cyvatar.src.Battle
 
         public BattleField()
         {
+            List<Type> enemyTypes = new List<Type>() { typeof(Goblin) };
             for (int x = 0; x < ColumnCount; x++)
             {
                 List<FieldCell> column = new List<FieldCell>();

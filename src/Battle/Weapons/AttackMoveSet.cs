@@ -1,13 +1,13 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils.Animations;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Cyvatar.src.Battle.Warriors;
+using Cyvatar.src.GameScenes;
+using Cyvatar.src.Utils.Animations;
+using Cyvatar.src.Utils;
 
 namespace Cyvatar.src.Battle.Weapons
 {
@@ -54,7 +54,7 @@ namespace Cyvatar.src.Battle.Weapons
             // If an attack has not yet been chosen, then choose one.
             if (!HasChosenAttack)
             {
-                _activeAttackIndex = Random.Shared.Next(MoveSet.Count);
+                _activeAttackIndex = Random.RandInt(MoveSet.Count);
                 HasChosenAttack = true;
                 // Debug.WriteLine($"Has chosen attack {_activeAttackIndex}");
             }

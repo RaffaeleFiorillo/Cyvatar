@@ -1,6 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -152,11 +151,11 @@ namespace Cyvatar.src.Battle.Weapons
             CurrentFrame += FrameSpeed * GameScene.dt;
             if (CurrentFrame < Frames.Count-1)
                 Coo = new Vector2(Coo.X + Speed * GameScene.dt, Coo.Y);
-            else if (Random.Shared.NextDouble() > 0.75f)
+            else if (Random.RandDouble() > 0.75f)
             {
                 Coo.X += Speed * GameScene.dt;
                 // Quantum bullet can switch between 4 rows where Y = 550, 450, 350, 250
-                int randomRow = Random.Shared.Next(0, 4);
+                int randomRow = Random.RandInt(4);
                 Coo.Y = randomRow * 150 + 440;
                 CurrentFrame = 0;
             }

@@ -3,11 +3,11 @@ using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.IO;
+using Cyvatar.src.Utils;
 
 namespace Cyvatar.src.Battle.Warriors
 {
@@ -17,8 +17,8 @@ namespace Cyvatar.src.Battle.Warriors
 
         public ArcherGoblin() : base(
             GoblinType.ArcherGoblin,
-            Random.Shared.Next(5, 8),
-            Random.Shared.Next(0, 3),
+            Random.RandRange(5, 8),
+            Random.RandRange(0, 3),
             _imageScale,
             100
         )
@@ -156,7 +156,7 @@ namespace Cyvatar.src.Battle.Warriors
         {
             if (!HasChosenAttackNumber)
             {
-                attackNumber = Random.Shared.Next(1, 3);
+                attackNumber = Random.RandRange(1, 3);
                 HasChosenAttackNumber = true;
             }
 

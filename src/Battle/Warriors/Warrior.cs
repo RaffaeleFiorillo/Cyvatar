@@ -2,9 +2,9 @@
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Battle.Weapons;
+using Cyvatar.src.Utils;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -102,8 +102,8 @@ namespace Cyvatar.src.Battle.Warriors
         /// <returns></returns>
         protected Vector2 CreateRandomHitValuePosition(int radious=40, bool centerIsLeft=false)
         {
-            int xShift = Random.Shared.Next(10, radious) * (Random.Shared.NextDouble() > 0.5 ? -1 : 1);
-            int yShift = Random.Shared.Next(10, (int)(radious * 0.25)) * (Random.Shared.NextDouble() > 0.5 ? -1 : 1);
+            int xShift = Random.RandRange(10, radious) * (Random.RandDouble() > 0.5 ? -1 : 1);
+            int yShift = Random.RandRange(10, (int)(radious * 0.25)) * (Random.RandDouble() > 0.5 ? -1 : 1);
             return new Vector2(
                 Coo.X + (centerIsLeft ? -50 : 50) + xShift,
                 Coo.Y + 50 + yShift

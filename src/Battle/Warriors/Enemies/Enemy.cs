@@ -1,9 +1,9 @@
 ﻿using Cyvatar.src.Battle.Weapons;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Animations;
+using Cyvatar.src.Utils;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -85,9 +85,9 @@ namespace Cyvatar.src.Battle.Warriors
             if (MovingCooldownTime > 0)
                 return;
 
-            if (Random.Shared.NextDouble() < YMovingProbability)
+            if (Random.RandDouble() < YMovingProbability)
             {
-                int newY = Random.Shared.NextDouble() > 0.5f ? Y-1 : Y+1;
+                int newY = Random.RandDouble() > 0.5f ? Y-1 : Y+1;
                 if (newY != Y && BattleField.WarriorIsAllowedOnCell(this, X, newY))
                 {
                     Y = newY;
@@ -96,9 +96,9 @@ namespace Cyvatar.src.Battle.Warriors
                 }
             }
 
-            if (Random.Shared.NextDouble() < XMovingProbability)
+            if (Random.RandDouble() < XMovingProbability)
             {
-                int newX = Random.Shared.NextDouble() > 0.5f ? X-1 : X+1;
+                int newX = Random.RandDouble() > 0.5f ? X-1 : X+1;
                 if (newX != X && BattleField.WarriorIsAllowedOnCell(this, newX, Y))
                 {
                     X = newX;
@@ -156,7 +156,7 @@ namespace Cyvatar.src.Battle.Warriors
                     Move();
                     // When not attacking, the attacking cooldown progresses
                     AttackingCooldownTime -= GameScene.dt;
-                    if (AttackingCooldownTime <= 0 && Random.Shared.NextDouble() <= AttackingProbability)
+                    if (AttackingCooldownTime <= 0 && Random.RandDouble() <= AttackingProbability)
                     {
                         State = EnemyState.Attacking;
                     }
