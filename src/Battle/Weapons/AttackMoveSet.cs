@@ -19,7 +19,7 @@ namespace Cyvatar.src.Battle.Weapons
 
         protected List<Attack> MoveSet = new List<Attack>();
 
-        protected Attack ActiveAttack { get => MoveSet[_activeAttackIndex]; }
+        protected Attack ActiveAttack { get => MoveSet.Count > 0 ? MoveSet[_activeAttackIndex] : null; }
         protected int _activeAttackIndex = 0;
         protected bool HasChosenAttack = false;
 
@@ -51,6 +51,9 @@ namespace Cyvatar.src.Battle.Weapons
 
         public void Update()
         {
+            if (MoveSet.Count == 0) 
+                MoveSetOwner.State = MoveSetOwner.State == EnemyState.Attacking ? EnemyState.Idle : MoveSetOwner.State;
+
             // If an attack has not yet been chosen, then choose one.
             if (!HasChosenAttack)
             {
@@ -59,15 +62,15 @@ namespace Cyvatar.src.Battle.Weapons
                 // Debug.WriteLine($"Has chosen attack {_activeAttackIndex}");
             }
 
-            ActiveAttack.Update(MoveSetOwner);
-            ActiveAttack.AttackAnimation.Update(GameScene.dt);
+            ActiveAttack?.Update(MoveSetOwner);
+            ActiveAttack?.AttackAnimation.Update(GameScene.dt);
 
-            if (ActiveAttack.HasEnded) EndAttackState();
+            if (ActiveAttack != null && ActiveAttack.HasEnded) EndAttackState();
         }
 
         public void Draw()
         {
-            ActiveAttack.AttackAnimation.Draw();
+            ActiveAttack?.AttackAnimation.Draw();
         }
     }
 

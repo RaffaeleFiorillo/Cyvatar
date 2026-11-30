@@ -122,7 +122,7 @@ namespace Cyvatar.src.Battle.Warriors
 
             State = Hp <= 0 ? EnemyState.Dead : EnemyState.Idle;
 
-            MoveSet.EndAttackState();
+            MoveSet?.EndAttackState();
             HpRectangle.Width = (int)(hpPercentage * MaxHp);
         }
 
@@ -148,7 +148,7 @@ namespace Cyvatar.src.Battle.Warriors
                     break;
 
                 case EnemyState.Attacking:
-                    MoveSet.Update();
+                    MoveSet?.Update();
                     break;
 
                 default:
@@ -177,7 +177,7 @@ namespace Cyvatar.src.Battle.Warriors
                     break;
 
                 case EnemyState.Attacking:
-                    MoveSet.Draw();
+                    MoveSet?.Draw();
                     break;
 
                 default:
