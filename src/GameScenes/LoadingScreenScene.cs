@@ -1,13 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
+using Cyvatar.src.Utils;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace Cyvatar.src.GameScenes
 {
@@ -16,14 +13,16 @@ namespace Cyvatar.src.GameScenes
         #region Properties
 
         /// <summary>Minimum time (seconds) this scene stays visible per loading cycle.</summary>
-        public const float MinimumSeconds = 3.0f;
+        public const float MinimumSeconds = 3f;
+        private float TimeToNextImage = 1.5f;
+        private const int _imagesCount = 3;
 
         // Bar layout (pixels)
         private const int BarWidth = 600;
         private const int BarHeight = 24;
 
         private Texture2D _image;
-        private Vector2 _imageCoo = new Vector2((GameSceneManager.ScreenWidth-BarWidth)/6, 50);
+        private Vector2 _imageCoo;
 
         private float _elapsedSeconds = 0;
 
@@ -34,8 +33,7 @@ namespace Cyvatar.src.GameScenes
 
         public LoadingScreenScene(GraphicsDevice graphicsDevice) : base(graphicsDevice, GameSceneLink.LoadingScreen)
         {
-            // Runs synchronously on the main thread (see GameSceneManager.Initialize()).
-            _image = GameSceneManager.LoadImage(Path.Combine("Architecture", "BattleField Architecture.png"));
+            SwitchImage();
 
             // Bar: border, dark background, then the fill
             int barX = 660;
@@ -45,10 +43,25 @@ namespace Cyvatar.src.GameScenes
             _loadingBarFillRect = new Rectangle(barX, barY, 1, BarHeight);
         }
 
+        private void SwitchImage()
+        {
+            int imageName = Random.RandInt(_imagesCount);
+            _image = GameSceneManager.LoadImage(Path.Combine("Menu", "LoadingScreen", $"{imageName}.png"));
+            _imageCoo = new Vector2((GameSceneManager.ScreenWidth - _image.Width)/2, 100);
+        }
+
         public override void Update()
         {
             _elapsedSeconds += GameScene.dt;
             _loadingBarFillRect.Width =  (int)(_elapsedSeconds/MinimumSeconds * BarWidth);
+
+            TimeToNextImage -= GameScene.dt;
+            if (TimeToNextImage <= 0)
+            {
+                TimeToNextImage = 1.5f;
+                SwitchImage();
+            }
+
             HasEnded = _elapsedSeconds >= MinimumSeconds;
         }
 
@@ -59,6 +72,6 @@ namespace Cyvatar.src.GameScenes
             GraphicManager.DrawEmptyRectangle(_loadingBarBorderRect, 5, Color.White);  
         }
 
-        public override void Load() { throw new Exception("Error: LoadingScreenScene.Load Cannot be used. Constructor should suffice."); }
+        public override void Load() { throw new System.Exception("Error: LoadingScreenScene.Load Cannot be used. Constructor should suffice."); }
     }
 }

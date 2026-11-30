@@ -86,15 +86,7 @@ namespace Cyvatar.src.Battle
             Enemies.Add(new ArcherGoblin());
 
             FieldEffects.Add(new LavaFloorEffect(0, 0));
-            FieldEffects.Add(new LavaFloorEffect(1, 1));
-            FieldEffects.Add(new LavaFloorEffect(2, 2));
-            FieldEffects.Add(new LavaFloorEffect(3, 3));
-            FieldEffects.Add(new LavaFloorEffect(4, 0));
-            FieldEffects.Add(new LavaFloorEffect(5, 1));
             FieldEffects.Add(new LavaFloorEffect(6, 2));
-            FieldEffects.Add(new LavaFloorEffect(7, 3));
-            FieldEffects.Add(new LavaFloorEffect(8, 0));
-            FieldEffects.Add(new LavaFloorEffect(9, 1));
         }
 
         public static bool WarriorIsAllowedOnCell(Warrior warrior, int x, int y)
