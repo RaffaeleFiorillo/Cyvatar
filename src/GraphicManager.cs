@@ -13,7 +13,22 @@ namespace Cyvatar.src
         public static ContentManager Content;
         public static string BaseImagePath = Path.Combine(Directory.GetCurrentDirectory(), "Content", "Images");
 
-        // Helper to draw colored rectangles (since MonoGame has no built-in DrawRectangle with color)
+        /// <summary>
+        /// Helper to draw colored rectangles (since MonoGame has no built-in DrawRectangle with color).
+        /// </summary>
+        private static Texture2D Pixel 
+        { 
+            get 
+            {
+                if (_pixel == null)
+                {
+                    _pixel = new Texture2D(Screen.GraphicsDevice, 1, 1);
+                    _pixel.SetData(new[] { Color.White });
+                }
+
+                return _pixel;
+            }
+        }
         private static Texture2D _pixel;
 
         private static Texture2D ResizeTexture(GraphicsDevice graphicsDevice, Texture2D original, Vector2 newSize)
@@ -65,13 +80,15 @@ namespace Cyvatar.src
 
         public static void DrawRectangle(Rectangle rect, Color color)
         {
-            if (_pixel == null)
-            {
-                _pixel = new Texture2D(Screen.GraphicsDevice, 1, 1);
-                _pixel.SetData(new[] { Color.White });
-            }
+            Screen.Draw(Pixel, rect, color);
+        }
 
-            Screen.Draw(_pixel, rect, color);
+        public static void DrawEmptyRectangle(Rectangle rectangle, int thickness, Color color)
+        {
+            Screen.Draw(Pixel, new Rectangle(rectangle.X, rectangle.Y, rectangle.Width, thickness), color);                          // top
+            Screen.Draw(Pixel, new Rectangle(rectangle.X, rectangle.Bottom - thickness, rectangle.Width, thickness), color);         // bottom
+            Screen.Draw(Pixel, new Rectangle(rectangle.X, rectangle.Y, thickness, rectangle.Height), color);                         // left
+            Screen.Draw(Pixel, new Rectangle(rectangle.Right - thickness, rectangle.Y, thickness, rectangle.Height), color);         // right
         }
 
         public static SpriteFont LoadFont(string fontName)

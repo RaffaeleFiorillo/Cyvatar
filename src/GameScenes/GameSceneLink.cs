@@ -17,6 +17,11 @@ namespace Cyvatar.src.GameScenes
         LMainMenu,
 
         /// <summary>
+        /// Link to a Game Scene where the player views the loading process o the next GameScene.
+        /// </summary>
+        LoadingScreen,
+
+        /// <summary>
         /// Link to a GameScene where the player faces one or more foes in a battle.
         /// </summary>
         LBattleScene,

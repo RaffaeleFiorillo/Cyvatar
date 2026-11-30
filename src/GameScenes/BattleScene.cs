@@ -10,7 +10,7 @@ namespace Cyvatar.src.GameScenes
 {
     public class BattleScene : GameScene
     {
-        public static readonly SpriteFont HpFont = GraphicManager.LoadFont("HPFont");
+        public static SpriteFont HpFont;
         public static BattleField Field = new BattleField();
 
         // Transition control
@@ -20,19 +20,16 @@ namespace Cyvatar.src.GameScenes
 
         public DualSenseController Controller { get; set; } = new DualSenseController();
 
-        public BattleScene(GraphicsDevice graphicsDevice) : base(graphicsDevice, GameSceneLink.LBattleScene) { }
+        public BattleScene(GraphicsDevice graphicsDevice) : base(graphicsDevice, GameSceneLink.LBattleScene, requiresLoading:true) { }
 
-        public override void LoadContent()
+        public override void Load()
         {
-            Field.LoadContent();
+            Field.Load();
+            HpFont = GraphicManager.LoadFont("HPFont");
         }
 
-        public override void Update(GameTime gameTime)
+        public override void Update()
         {
-            // This Delta Time value will be used by all entities that this GameScene manages
-            dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            Debug.WriteLine(dt);
-
             // When this happens, there should be a "Are you sure you want to try quitting the battle?"
             var keyboard = Keyboard.GetState();
             if (keyboard.IsKeyDown(Keys.Escape))

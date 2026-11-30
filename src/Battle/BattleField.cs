@@ -68,7 +68,7 @@ namespace Cyvatar.src.Battle
             Debug.WriteLine("\n");
         }
 
-        public void LoadContent()
+        public void Load()
         {
             // === Load images (runtime loading style) ===
             _background = GameSceneManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Field.png"));
@@ -84,6 +84,7 @@ namespace Cyvatar.src.Battle
             Enemies.Add(new SpearGoblin());
             Enemies.Add(new ArcherGoblin());
             Enemies.Add(new ArcherGoblin());
+
             FieldEffects.Add(new LavaFloorEffect(0, 0));
             FieldEffects.Add(new LavaFloorEffect(1, 1));
             FieldEffects.Add(new LavaFloorEffect(2, 2));

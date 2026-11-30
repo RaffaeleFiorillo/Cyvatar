@@ -28,20 +28,27 @@ namespace Cyvatar.src.GameScenes
         public bool HasEnded = false;
 
         /// <summary>
-        /// Delta time.
+        /// True: The GameScene has to be Loaded (LoadContent) while the Loading Screen is shown. 
+        /// False: The GameScene goes right to the next GameScene without needing the Loading Screen.
         /// </summary>
-        public static float dt = 0;
+        public bool RequiresLoading;
+
+        /// <summary>
+        /// Delta time. *Change* every BattleScene.dt to GameScene.dt
+        /// </summary>
+        public static float dt;
 
         protected readonly GraphicsDevice _graphicsDevice;
 
-        public GameScene(GraphicsDevice graphicsDevice, GameSceneLink link) 
+        public GameScene(GraphicsDevice graphicsDevice, GameSceneLink link, bool requiresLoading=false) 
         {
             _graphicsDevice = graphicsDevice;
+            RequiresLoading = requiresLoading;
             Link = link; 
         }
 
-        public abstract void LoadContent();                      // Optional
-        public abstract void Update(GameTime gameTime);          // Called every frame
+        public abstract void Load();  // Optional
+        public abstract void Update();    // Called every frame
         public abstract void Draw();      // Called every frame
         public virtual void SetNextScene() 
         {

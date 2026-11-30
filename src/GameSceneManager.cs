@@ -5,6 +5,8 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace Cyvatar.src
 {
@@ -43,7 +45,8 @@ namespace Cyvatar.src
         /// <summary>
         /// The GameSceneManager acts as a StateMachine, treating the CurrentGameScene according to the state it is in.
         /// </summary>
-        private GameSceneState CurrentGameSceneState;
+        private GameSceneState CurrentGameSceneState = GameSceneState.Unloaded;
+
 
         /// <summary>
         /// Total Width of the Screen (Pixels).
@@ -59,6 +62,20 @@ namespace Cyvatar.src
         /// Amount of frames being displayed every second.
         /// </summary>
         public const float FPS = 60f;
+
+
+        /// <summary>
+        /// Scene displayed while another GameScene is being loaded (or is being switched).
+        /// It is NOT registered in _gameScenes and it is loaded synchronously in Initialize(),
+        /// so it is always ready to be shown.
+        /// </summary>
+        private LoadingScreenScene _loadingScreenScene;
+
+        /// <summary>
+        /// The background task that is executing _currentGameScene.Load().
+        /// </summary>
+        private Task _loadTask;
+
 
         #endregion Properties
 
@@ -77,6 +94,9 @@ namespace Cyvatar.src
             IsFixedTimeStep = true;
             TargetElapsedTime = TimeSpan.FromSeconds(1.0 / FPS);
             _graphics.ApplyChanges();
+
+            var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+            Window.Position = new Point(300, 300);
         }
 
         /// <summary>
@@ -85,12 +105,12 @@ namespace Cyvatar.src
         protected override void Initialize()
         {
             GameGraphicsDevice = GraphicsDevice;
-            // Register all interfaces
+            GraphicManager.Screen = new SpriteBatch(GraphicsDevice);
+
+            // Register all scenes
             RegisterGameScene(new BattleScene(GraphicsDevice));
             _currentGameScene = _gameScenes[NextGameScene];
-            CurrentGameSceneState = GameSceneState.Loading;
-
-            GraphicManager.Screen = new SpriteBatch(GraphicsDevice);
+            CurrentGameSceneState = GameSceneState.Unloaded;
 
             base.Initialize();
         }
@@ -105,23 +125,43 @@ namespace Cyvatar.src
 
         protected override void Update(GameTime gameTime)
         {
+            // This Delta Time value will be used by all entities that this GameScene manages
+            GameScene.dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
             switch (CurrentGameSceneState)
             {
                 case GameSceneState.Unloaded:
-                    _currentGameScene.LoadContent();
                     CurrentGameSceneState = GameSceneState.Loading;
+
+                    if (!_currentGameScene.RequiresLoading) break;
+                    
+                    // Start loading in a background thread, and go to Loading right away.
+                    // (Task.Run uses the thread pool; the main thread keeps running Update/Draw.)
+                    _loadTask = Task.Run(_currentGameScene.Load);
+                    _loadingScreenScene = new LoadingScreenScene(GraphicsDevice);
                     break;
 
                 case GameSceneState.Loading:
-                    // LoadingGameScene.Update();
-
-                    if (true) // CurrentGameScene.HasBeenLoaded
+                    if (!_currentGameScene.RequiresLoading)
+                    {
                         CurrentGameSceneState = GameSceneState.Running;
+                        break;
+                    }
+
+                    _loadingScreenScene.Update();
+                    // The state change is always made here, on the main thread, by polling the task.
+                    if (_loadTask.IsCompleted && _loadingScreenScene.HasEnded)
+                    {
+                        if (_loadTask.IsFaulted)
+                            throw new Exception($"Failed to load GameScene {_currentGameScene.Link}", _loadTask.Exception.GetBaseException());
+
+                        CurrentGameSceneState = GameSceneState.Running;
+                    }
                     break;
 
                 case GameSceneState.Running:
                     // The Scene does its thing.
-                    _currentGameScene.Update(gameTime);
+                    _currentGameScene.Update();
 
                     // Check if the current Scene has ended. If so, switch State
                     if (_currentGameScene.HasEnded)
@@ -129,11 +169,11 @@ namespace Cyvatar.src
                     break;
 
                 case GameSceneState.Ended:
-                    // LoadingGameScene.Update();
-
                     if (!_gameScenes.ContainsKey(NextGameScene))
                         throw new Exception($"GameScene not found: {NextGameScene.ToString()}");
 
+                    // SaveGameSession();
+                    // _currentGameScene.Unload();   // optional: release the old scene's images/sounds
                     _currentGameScene = _gameScenes[NextGameScene];
                     CurrentGameSceneState = GameSceneState.Unloaded;
                     break;
@@ -141,6 +181,7 @@ namespace Cyvatar.src
 
             base.Update(gameTime);
         }
+
 
         protected override void Draw(GameTime gameTime)
         {
@@ -150,19 +191,13 @@ namespace Cyvatar.src
             switch (CurrentGameSceneState)
             {
                 case GameSceneState.Unloaded:
-                    // LoadingGameScene.Draw();
-                    break;
-
                 case GameSceneState.Loading:
-                    // LoadingGameScene.Draw();
+                case GameSceneState.Ended:
+                    _loadingScreenScene.Draw();
                     break;
 
                 case GameSceneState.Running:
                     _currentGameScene.Draw();
-                    break;
-
-                case GameSceneState.Ended:
-                    // LoadingGameScene.Draw();
                     break;
             }
             GraphicManager.Screen.End();
