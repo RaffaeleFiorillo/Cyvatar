@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System.Threading.Tasks;
 using Cyvatar.src.Battle;
+using Cyvatar.src.Utils;
 using System.Diagnostics;
 
 namespace Cyvatar.src.GameScenes
@@ -18,7 +19,7 @@ namespace Cyvatar.src.GameScenes
 
         // private readonly ContentManager _content;   // Optional if you use Content Pipeline
 
-        public DualSenseController Controller { get; set; } = new DualSenseController();
+        public Controller Controller { get; set; } = new DualSenseController();
 
         public BattleScene(GraphicsDevice graphicsDevice) : base(graphicsDevice, GameSceneLink.LBattleScene, requiresLoading:true) { }
 

@@ -84,7 +84,8 @@ namespace Cyvatar.src.Battle
             Enemies.Add(new SpearGoblin());
             Enemies.Add(new ArcherGoblin());
             Enemies.Add(new ArcherGoblin());
-
+            Enemies.Add(new ShamanGoblin());
+            
             FieldEffects.Add(new LavaFloorEffect(0, 0));
             FieldEffects.Add(new LavaFloorEffect(6, 2));
         }
