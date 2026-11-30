@@ -1,27 +1,32 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Cyvatar.src
+
+namespace Cyvatar.src.Utils
 {
-    using System.Collections.Generic;
-    using Microsoft.Xna.Framework;
-    using Microsoft.Xna.Framework.Input;
+    public abstract class Controller
+    {
+        // We always use PlayerIndex.One for the first controller
+        protected PlayerIndex _playerIndex;
 
-    public class DualSenseController
+        public Controller(PlayerIndex playerIndex=PlayerIndex.One)
+        {
+            _playerIndex = playerIndex;
+        }
+
+        public abstract List<string> GetPressed();
+    }
+
+    public class DualSenseController : Controller
     {
         // Dead zone for analog sticks and triggers
         private readonly float deadZone = 0.25f;
 
-        // We always use PlayerIndex.One for the first controller
-        private PlayerIndex playerIndex = PlayerIndex.One;
-
-        public DualSenseController()
+        public DualSenseController() : base()
         {
             // Check if a controller is connected
-            if (GamePad.GetState(playerIndex).IsConnected)
+            if (GamePad.GetState(_playerIndex).IsConnected)
                 System.Diagnostics.Debug.WriteLine("Controller connected!");
             else
                 System.Diagnostics.Debug.WriteLine("No controller detected.");
@@ -31,10 +36,10 @@ namespace Cyvatar.src
         /// Call this every frame.
         /// Returns a list of currently pressed buttons (as strings).
         /// </summary>
-        public List<string> GetPressed()
+        public override List<string> GetPressed()
         {
             var pressed = new List<string>();
-            GamePadState state = GamePad.GetState(playerIndex);
+            GamePadState state = GamePad.GetState(_playerIndex);
 
             if (!state.IsConnected)
                 return pressed;
