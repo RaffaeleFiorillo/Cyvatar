@@ -29,7 +29,12 @@ namespace Cyvatar.src.Battle.Effects
         /// <summary>
         /// The Effect of the cell affects the Warriors that step on the Cell containing it.
         /// </summary>
-        Active
+        Active,
+
+        /// <summary>
+        /// The Effect has reached the end of its occurrence and no longer serves a purpose. It will be removed from the Field.
+        /// </summary>
+        Dead
     }
 
     public abstract class FieldCellEffect
@@ -42,7 +47,8 @@ namespace Cyvatar.src.Battle.Effects
 
         protected Animation CreationAnimation;
         protected Animation EffectAnimation;
-        public CellEffectState State = CellEffectState.Creation;
+        public CellEffectState State { get => ToBeDeleted ? CellEffectState.Dead : _state; set { _state = value; } }
+        private CellEffectState _state = CellEffectState.Creation;
 
         /// <summary>
         /// When this Flag is set to true, the Effect is removed from the BattleField.

@@ -163,12 +163,16 @@ namespace Cyvatar.src.Battle
             }
 
             // Apply all Cell Effects
-            foreach (var cell in Grid.SelectMany(cl => cl).Where(c => c.warrior != null && c.Effect != null && c.Effect.State == CellEffectState.Active))
+            foreach (var cell in Grid.SelectMany(cl => cl).Where(c => c.warrior != null && c.Effect != null))
             {
-                cell.Effect.ApplyEffect(cell.warrior);
+                if (cell.Effect.State == CellEffectState.Active)
+                    cell.Effect.ApplyEffect(cell.warrior);
+                else if (cell.Effect.State == CellEffectState.Dead)
+                    cell.Effect = null;
+
             }
 
-            // Remove all "dead" damagers and Enemies
+            // Remove all "dead" Damagers, Enemies and Effects
             Damagers = Damagers.Where(d => !d.ToBeDeleted).ToList();
             FieldEffects = FieldEffects.Where(e => !e.ToBeDeleted).ToList();
             Enemies = Enemies.Where(e => !e.IsDead).ToList();

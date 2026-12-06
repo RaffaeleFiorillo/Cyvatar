@@ -22,7 +22,7 @@ namespace Cyvatar.src.Battle.Effects
         /// <summary>
         /// Amount of seconds the Effect stays on the Cell before being removed.
         /// </summary>
-        private float LifeTime = 60;
+        private float LifeTime = 6;
 
         public LavaFloorEffect(int x, int y) : base(x, y, 5)
         {
