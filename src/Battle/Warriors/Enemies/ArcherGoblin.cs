@@ -25,9 +25,6 @@ namespace Cyvatar.src.Battle.Warriors
         {
             MoveSet = new ArcherGoblinMoveSet(this, _imageScale);
             DeathAnimation = new ArrowGoblinDeathAnimation(Coo, _imageScale);
-            UpdateAfterMovement();
-            HitBox = new Rectangle((int)Coo.X + 20, (int)Coo.Y + 30, 100, 120);
-
             MaxHp = 100;
             XMovingProbability = 0.025f;
             YMovingProbability = 0.055f;
@@ -38,15 +35,24 @@ namespace Cyvatar.src.Battle.Warriors
 
         public override void UpdateAfterMovement()
         {
-            Coo = new Vector2(20+X * 191, Y*-145 + 820);
+            Coo = new Vector2(X*191-20, Y*-145 + 840);
             MoveSet?.UpdateCoordinates(Coo);
             DeathAnimation?.UpdateCoordinates(Coo);
             HitValues.RemoveAll(hv => true);
 
+            UpdateHpBarPosition();
             HitBox.X = (int)Coo.X + 20;
-            HpRectangle.X = (int)Coo.X + 2;
             HitBox.Y = (int)Coo.Y + 30;
-            HpRectangle.Y = (int)Coo.Y + 5;
+        }
+
+        public override void UpdateHpBarPosition()
+        {
+            HpBorderCoo.X = (int)(Coo.X + (IdleImage?.Width ?? 200) + 20);
+            HpBorderCoo.Y = (int)Coo.Y + 50;
+
+            HpRectangle.X = (int)HpBorderCoo.X;
+            HpRectangle.Y = (int)HpBorderCoo.Y;
+            HpRectangle.Y = (int)HpBorderCoo.Y + (HpMaxHeight - HpRectangle.Height);
         }
 
         public override void AddHp(float value)

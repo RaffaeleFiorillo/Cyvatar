@@ -50,10 +50,12 @@ namespace Cyvatar.src.Battle.Warriors
 
         protected static readonly string BaseImagesPath = Path.Combine("Battle", "Characters", "Enemies");
 
-        protected static readonly Texture2D HpBarrBorder = GameSceneManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "HpBarrBorder.png"));       
+        protected static readonly Texture2D HpBarrBorder = GameSceneManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "HpBarrBorder.png"));
+        protected Vector2 HpBorderCoo;
         protected Rectangle HpRectangle;
         protected Color HpColor = Color.Green;
         protected float MaxHp = 100;
+        protected int HpMaxHeight = 100;
 
         protected AttackMoveSet MoveSet;
         protected float AttackingProbability;
@@ -73,6 +75,12 @@ namespace Cyvatar.src.Battle.Warriors
         #endregion Properties
 
         protected Enemy(int x, int y, float hp) : base(x, y, hp, FieldSide.Enemy){}
+
+        /// <summary>
+        /// Updates the position of the Enemy's Hp Bar. Must be called at the end of every UpdateAfterMovement() method. 
+        /// Remember to put it at the end of the method, so that it reflects the changes made to the Coo property.
+        /// </summary>
+        public abstract void UpdateHpBarPosition();
 
         /// <summary>
         /// Moving logic of the enemy
@@ -123,7 +131,10 @@ namespace Cyvatar.src.Battle.Warriors
             State = Hp <= 0 ? EnemyState.Dead : EnemyState.Idle;
 
             MoveSet?.EndAttackState();
-            HpRectangle.Width = (int)(hpPercentage * MaxHp);
+
+            int originalBottom = HpRectangle.Bottom;
+            HpRectangle.Height = (int)(hpPercentage * MaxHp);
+            HpRectangle.Y = originalBottom - HpRectangle.Height;
         }
 
         public override void TakeDamageFrom(Damager damager)
@@ -167,7 +178,7 @@ namespace Cyvatar.src.Battle.Warriors
         public override void Draw()
         {
             GraphicManager.DrawRectangle(HpRectangle, HpColor);
-            GraphicManager.Screen.Draw(HpBarrBorder, Coo, Color.White);
+            GraphicManager.Screen.Draw(HpBarrBorder, HpBorderCoo, Color.White);
 
             switch (State)
             {

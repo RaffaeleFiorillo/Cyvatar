@@ -23,8 +23,6 @@ namespace Cyvatar.src.Battle.Warriors
         {
             MoveSet = new SpearGoblinMoveSet(this, _imageScale);
             DeathAnimation = new SpearGoblinDeathAnimation(Coo, _imageScale);
-            UpdateAfterMovement();
-            HitBox = new Rectangle((int)Coo.X + 20, (int)Coo.Y + 30, 100, 120);
 
             MaxHp = 100;
             XMovingProbability = 0.025f;
@@ -42,9 +40,19 @@ namespace Cyvatar.src.Battle.Warriors
             HitValues.RemoveAll(hv => true);
 
             HitBox.X = (int)Coo.X + 20;
-            HpRectangle.X = (int)Coo.X + 2;
             HitBox.Y = (int)Coo.Y + 30;
-            HpRectangle.Y = (int)Coo.Y + 5;
+
+            UpdateHpBarPosition();
+        }
+
+        public override void UpdateHpBarPosition()
+        {
+            HpBorderCoo.X = (int)(Coo.X + (IdleImage?.Width ?? 200) + 20);
+            HpBorderCoo.Y = (int)Coo.Y + 70;
+
+            HpRectangle.X = (int)HpBorderCoo.X;
+            HpRectangle.Y = (int)HpBorderCoo.Y;
+            HpRectangle.Y = (int)HpBorderCoo.Y + (HpMaxHeight - HpRectangle.Height);
         }
 
         public override void AddHp(float value)
