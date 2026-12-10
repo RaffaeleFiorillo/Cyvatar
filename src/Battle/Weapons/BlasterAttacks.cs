@@ -15,6 +15,8 @@ namespace Cyvatar.src.Battle.Weapons
     {
         // Current animation frame
         public float CurrentFrame { get; set; } = 0;
+        protected static readonly List<Texture2D> Frames;
+        private Texture2D Image { get => Frames[(int)CurrentFrame]; }
 
         protected BlasterBullet(Vector2 playerCoo, int blasterLevel, float damage) : base(OriginType.FriendlyFire, damage)
         {
@@ -31,7 +33,13 @@ namespace Cyvatar.src.Battle.Weapons
         public override void Draw()
         {
             // GraphicManager.DrawRectangle(GetHitbox(), Color.Red);
-            GraphicManager.Screen.Draw(GetImage(), Coo, Color.White);  
+            GraphicManager.Screen.Draw(Image, Coo, Color.White);  
+        }
+
+        public override void Dispose()
+        {
+            foreach (var frame in Frames) frame.Dispose();
+            Frames.Clear();
         }
     }
 
@@ -39,7 +47,7 @@ namespace Cyvatar.src.Battle.Weapons
     {
         public const string Name = "Bolt";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Bolt");
-        private static readonly List<Texture2D> Frames = Enumerable.Range(0, 5).Select(
+        protected new static readonly List<Texture2D> Frames = Enumerable.Range(0, 5).Select(
             i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 300;      // Speed of the Bolt (pixel/Second)
@@ -71,7 +79,7 @@ namespace Cyvatar.src.Battle.Weapons
     {
         public const string Name = "Electron";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Electron");
-        private static readonly List<Texture2D> Frames = Enumerable.Range(0, 6).Select(
+        protected new static readonly List<Texture2D> Frames = Enumerable.Range(0, 6).Select(
             i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 1000;      // Speed of the Bolt (pixel/Second)
@@ -113,7 +121,7 @@ namespace Cyvatar.src.Battle.Weapons
     {
         public const string Name = "Quantum";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Quantum");
-        private static readonly List<Texture2D> Frames = Enumerable.Range(0, 7).Select(
+        protected new static readonly List<Texture2D> Frames = Enumerable.Range(0, 7).Select(
             i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 300;      // Speed of the Bolt (pixel/Second)

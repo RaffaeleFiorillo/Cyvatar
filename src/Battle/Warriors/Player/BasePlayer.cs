@@ -256,11 +256,21 @@ namespace Cyvatar.src.Battle.Warriors.Player
             else if (State == PlayerState.Block)
                 forceField.Draw();
         }
+
+        public override void Dispose()
+        {
+            foreach (var image in Images.Values)
+                image?.Dispose();
+            Images.Clear();
+
+            auraCharge?.Dispose();
+            forceField?.Dispose();
+        }
     }
 
     #region Mana Aura Charging
 
-    public class AuraCharge
+    public class AuraCharge : IDisposable
     {
         public ChargingAnimation _animation;
         private Sound _sparkSound;
@@ -328,6 +338,14 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             _animation.Draw();
         }
+
+        public void Dispose()
+        {
+            _animation?.Dispose();
+            _sparkSound?.Dispose();
+            _chargeSound?.Dispose();
+            _maxAuraSound?.Dispose();
+        }
     }
 
     public class ChargingAnimation: LoopAnimation
@@ -358,7 +376,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
     #region Force Field Barrier
 
-    public class ForceFieldBarrier
+    public class ForceFieldBarrier : IDisposable
     {
         public BarrierAnimation _barrierAnimation;
         public BlockingAnimation _blockingAnimation;
@@ -417,6 +435,14 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             _blockingAnimation.Draw();
             _barrierAnimation.Draw();  
+        }
+
+        public void Dispose()
+        {
+            _barrierAnimation?.Dispose();
+            _blockingAnimation?.Dispose();
+            _invokingSound?.Dispose();
+            _maxBarrierSound?.Dispose();
         }
     }
 

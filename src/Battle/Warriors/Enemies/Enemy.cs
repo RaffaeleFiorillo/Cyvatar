@@ -204,5 +204,13 @@ namespace Cyvatar.src.Battle.Warriors
 
             foreach (var hitValue in HitValues) hitValue.Draw();
         }
+
+        public override void Dispose()
+        {
+            IdleImage?.Dispose();
+            DeathAnimation?.Dispose();
+            MoveSet?.Dispose();
+            HpBarrBorder?.Dispose();
+        }
     }
 }

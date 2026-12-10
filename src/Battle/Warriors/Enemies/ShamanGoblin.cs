@@ -142,6 +142,11 @@ namespace Cyvatar.src.Battle.Warriors
         {
             Animation.Draw();
         }
+
+        public override void Dispose()
+        {
+            Animation?.Dispose();
+        }
     }
 
     public class ShamanGoblinMagicAnimation : Animation
@@ -182,7 +187,6 @@ namespace Cyvatar.src.Battle.Warriors
 
         public override void UpdateCoordinates(Vector2 goblinPosition)
         {
-            Debug.WriteLine($"Updating ShamanGoblinMagicAnimation: {goblinPosition}");
             InvokingAnimation.UpdateCoordinates(goblinPosition);
             FireBombCreation = new FireBombCreationAnimation(GetFireBombCoordinates());
         }
@@ -224,6 +228,13 @@ namespace Cyvatar.src.Battle.Warriors
                     GraphicManager.Screen.Draw(LaunchImage, Coo, Color.White);
                     break;
             }
+        }
+
+        public override void Dispose()
+        {
+            InvokingAnimation?.Dispose();
+            FireBombCreation?.Dispose();
+            LaunchImage?.Dispose();
         }
 
     }
@@ -283,9 +294,14 @@ namespace Cyvatar.src.Battle.Warriors
                 BattleField.AddToBattleField(lavaEffect);
             }
         }
+
+        public override void Dispose()
+        {
+            Image?.Dispose();
+        }
     }
 
-    public class FireBombCreationAnimation
+    public class FireBombCreationAnimation : Animation
     {
         private class Particle
         {
@@ -297,30 +313,27 @@ namespace Cyvatar.src.Battle.Warriors
 
         #region Properties
 
-        private readonly List<Color> ParticleColors = new List<Color>{Color.Red, Color.OrangeRed, Color.Orange, Color.Yellow};
+        private static readonly List<Color> ParticleColors = new List<Color>{Color.Red, Color.OrangeRed, Color.Yellow};
         private readonly List<Particle> _particles = new();
-        private readonly List<Particle> _randomParticles = new();
 
         private float _spawnTimer;
-        private float _spawnInterval = 0.035f;
+        private const float _spawnInterval = 0.025f;
 
         public Vector2 Center { get; set; }
 
-        // Particle settings
-        public float ParticleSpeed { get; set; } = 150f;
-        public float MinSpawnDistance { get; set; } = 30f;
-        public float MaxSpawnDistance { get; set; } = 100f;
-        public int MinParticleSize { get; set; } = 1;
-        public int MaxParticleSize { get; set; } = 5;
+        // Settings
+        public const float ParticleSpeed = 150f;
+        public const float MinSpawnDistance = 30f;
+        public const float MaxSpawnDistance = 120f;
+        public const int MinParticleSize = 1;
+        public const int MaxParticleSize = 5;
+        
+        public const float MaxRadius = 20f;
+        public const float RadiusGrowthPerParticle = 0.35f;
 
-        // Circle settings
         public float Radius { get; private set; } = 1f;
-        public float MaxRadius { get; set; } = 25f;
-        public float RadiusGrowthPerParticle { get; set; } = 0.35f;
 
-        public Color CircleColor { get; set; } = Color.OrangeRed;
-
-        public bool HasEnded => Radius >= MaxRadius && _particles.Count == 0;
+        public new bool HasEnded => Radius >= MaxRadius && _particles.Count == 0;
 
         #endregion Properties
 
@@ -329,6 +342,7 @@ namespace Cyvatar.src.Battle.Warriors
             Center = center;
         }
 
+        #region Methods
 
         private void SpawnParticle()
         {
@@ -354,7 +368,15 @@ namespace Cyvatar.src.Battle.Warriors
             return Utils.Random.ChooseRandom(ParticleColors);
         }
 
-        public void Update()
+        public override void UpdateCoordinates(Vector2 coo) { }
+
+        public override void Reset() 
+        {
+            Radius = 1f;
+            _particles.Clear();
+        }
+
+        public override void Update()
         {
             // Spawn particles until the circle reaches its maximum radius.
             if (Radius < MaxRadius)
@@ -392,17 +414,18 @@ namespace Cyvatar.src.Battle.Warriors
             }
         }
 
-        public void Draw()
+        public override void Draw()
         {
             // Draw the growing central fireball.
             // GraphicManager.DrawFilledCircle(Center, Radius, CircleColor);
 
-            for (int i = 0; i <= 30; i++)
+            for (int i = 0; i <= 10; i++)
             {
                 GraphicManager.DrawCircle(
                     Center + new Vector2(-Utils.Random.RandInt((int)(Radius * 1)), -Utils.Random.RandInt((int)(Radius * 1))),
                     10,
-                    Utils.Random.ChooseRandom(ParticleColors));
+                    Utils.Random.ChooseRandom(ParticleColors)
+                );
             }
 
             // Draw converging particles.
@@ -419,6 +442,9 @@ namespace Cyvatar.src.Battle.Warriors
             }
 
         }
-    }
 
+        public override void Dispose() { }
+
+        #endregion
+    }
 }

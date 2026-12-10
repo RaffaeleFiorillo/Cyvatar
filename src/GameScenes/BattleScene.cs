@@ -52,5 +52,10 @@ namespace Cyvatar.src.GameScenes
             base.SetNextScene();
             GameSceneLink next = _nextScene;
         }
+
+        public override void Dispose()
+        {
+            Field?.Dispose();
+        }
     }
 }

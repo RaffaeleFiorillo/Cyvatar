@@ -12,7 +12,7 @@ using System.Linq;
 
 namespace Cyvatar.src.Battle
 {
-    public class BattleField
+    public class BattleField : IDisposable
     {
         #region Properties
 
@@ -83,8 +83,8 @@ namespace Cyvatar.src.Battle
             AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ShamanGoblin());
 
-            AddToBattleField(new LavaFloorEffect(0, 0));
-            AddToBattleField(new LavaFloorEffect(6, 2));
+            // AddToBattleField(new LavaFloorEffect(0, 0));
+            // AddToBattleField(new LavaFloorEffect(6, 2));
         }
 
         #region Warrior
@@ -241,6 +241,22 @@ namespace Cyvatar.src.Battle
 
             // Front Base
             GraphicManager.Screen.Draw(_frontBase, new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height), Color.White);
+        }
+
+        public void Dispose()
+        {
+            _background?.Dispose();
+            _gridImage?.Dispose();
+            _frontBase?.Dispose();
+
+            foreach (var enemy in Enemies) enemy.Dispose();
+            Enemies.Clear();
+            foreach (var effect in FieldEffects) effect.Dispose();
+            FieldEffects.Clear();
+            foreach (var damager in Damagers) damager.Dispose();
+            Damagers.Clear();
+
+            _player?.Dispose();
         }
     }
 

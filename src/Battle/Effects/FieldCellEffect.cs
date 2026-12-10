@@ -37,7 +37,7 @@ namespace Cyvatar.src.Battle.Effects
         Dead
     }
 
-    public abstract class FieldCellEffect
+    public abstract class FieldCellEffect : IDisposable
     {
         #region Properties
 
@@ -75,6 +75,7 @@ namespace Cyvatar.src.Battle.Effects
             Coo = new Vector2(20+x*189, y*-143+872);
             ActivationFrame = activationFrame;
         }
+
 
         public abstract void ApplyEffect(Warrior warrior);
 
@@ -119,6 +120,12 @@ namespace Cyvatar.src.Battle.Effects
                     EffectAnimation.Draw();
                     break;
             }
+        }
+
+        public void Dispose()
+        {
+            CreationAnimation?.Dispose();
+            EffectAnimation?.Dispose();
         }
     }
 }

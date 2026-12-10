@@ -14,7 +14,7 @@ namespace Cyvatar.src.GameScenes
     /// As an example, going from the MainMenu to a NewGame means going from the GameScene that represents the MainMenu to the GameScene that represents the NewGame.
     /// Interface that describes a GameScene. A GameScene is a specific part of the game responsible for ma
     /// </summary>
-    public abstract class GameScene
+    public abstract class GameScene : IDisposable
     {
         /// <summary>
         /// Unique ID given to the GameScene to be identified by the GameSceneManager.
@@ -53,6 +53,8 @@ namespace Cyvatar.src.GameScenes
         public virtual void SetNextScene() 
         {
             HasEnded = true;
-        } 
+        }
+
+        public abstract void Dispose();
     }
 }

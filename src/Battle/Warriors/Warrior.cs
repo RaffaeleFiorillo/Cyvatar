@@ -5,11 +5,12 @@ using System.Linq;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Battle.Weapons;
 using Cyvatar.src.Utils;
+using System;
 
 
 namespace Cyvatar.src.Battle.Warriors
 {
-    public abstract class Warrior
+    public abstract class Warrior : IDisposable
     {
         #region Properties
 
@@ -102,8 +103,8 @@ namespace Cyvatar.src.Battle.Warriors
         /// <returns></returns>
         protected Vector2 CreateRandomHitValuePosition(int radious=40, bool centerIsLeft=false)
         {
-            int xShift = Random.RandRange(10, radious) * (Random.RandDouble() > 0.5 ? -1 : 1);
-            int yShift = Random.RandRange(10, (int)(radious * 0.25)) * (Random.RandDouble() > 0.5 ? -1 : 1);
+            int xShift = Utils.Random.RandRange(10, radious) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
+            int yShift = Utils.Random.RandRange(10, (int)(radious * 0.25)) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
             return new Vector2(
                 Coo.X + (centerIsLeft ? -50 : 50) + xShift,
                 Coo.Y + 50 + yShift
@@ -126,5 +127,7 @@ namespace Cyvatar.src.Battle.Warriors
         /// Draws the warrior.
         /// </summary>
         public abstract void Draw();
+
+        public abstract void Dispose();
     }
 }

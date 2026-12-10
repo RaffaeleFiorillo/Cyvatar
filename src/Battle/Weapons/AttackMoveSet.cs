@@ -4,7 +4,7 @@ using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Cyvatar.src.Battle.Weapons
 {
-    public class AttackMoveSet
+    public class AttackMoveSet : IDisposable
     {
         #region Properties
 
@@ -58,7 +58,7 @@ namespace Cyvatar.src.Battle.Weapons
             // If an attack has not yet been chosen, then choose one.
             if (!HasChosenAttack)
             {
-                _activeAttackIndex = Random.RandInt(MoveSet.Count);
+                _activeAttackIndex = Utils.Random.RandInt(MoveSet.Count);
                 HasChosenAttack = true;
                 // Debug.WriteLine($"Has chosen attack {_activeAttackIndex}");
             }
@@ -72,12 +72,18 @@ namespace Cyvatar.src.Battle.Weapons
         {
             ActiveAttack?.Draw();
         }
+
+        public void Dispose()
+        {
+            foreach (var attack in MoveSet) attack.Dispose();
+            MoveSet.Clear();
+        }
     }
 
     /// <summary>
     /// Represents the act of performing an attack and therefore use a Damager.
     /// </summary>
-    public abstract class Attack
+    public abstract class Attack : IDisposable
     {
         /// <summary>
         /// Time the enemy has to wait after using this attack.
@@ -106,6 +112,8 @@ namespace Cyvatar.src.Battle.Weapons
         public abstract void Update(Enemy enemy);
 
         public abstract void Draw();
+
+        public abstract void Dispose();
     }
 
     public abstract class FrameAttack : Attack
@@ -139,6 +147,11 @@ namespace Cyvatar.src.Battle.Weapons
         public override void Draw()
         {
             AttackAnimation.Draw();
+        }
+
+        public override void Dispose()
+        {
+            AttackAnimation?.Dispose();
         }
     }
 }

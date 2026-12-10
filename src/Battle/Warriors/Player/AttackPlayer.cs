@@ -144,5 +144,14 @@ namespace Cyvatar.src.Battle.Warriors.Player
             if (State == PlayerState.Attack && WeaponImage != null)
                 GraphicManager.Screen.Draw(WeaponImage, WeaponCoo, Color.White);
         }
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _switchAttackModeSound?.Dispose();
+            WeaponImage?.Dispose();
+            Hud?.Dispose();
+        }
     }
 }

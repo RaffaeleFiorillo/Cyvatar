@@ -234,6 +234,11 @@ namespace Cyvatar.src.Battle.Warriors
         {
             return new Rectangle((int)Coo.X, (int)Coo.Y, 100, 30);
         }
+
+        public override void Dispose()
+        {
+            Image?.Dispose();
+        }
     }
 
     #endregion Attacks

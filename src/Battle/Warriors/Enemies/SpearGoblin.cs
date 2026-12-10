@@ -150,6 +150,11 @@ namespace Cyvatar.src.Battle.Warriors
             // Example: adjust these values to match the sprite size
             return new Rectangle((int)Coo.X, (int)Coo.Y, 100, 30);
         }
+
+        public override void Dispose()
+        {
+            Image?.Dispose();
+        }
     }
 
     public class ThrowAnimation : SimpleAnimation

@@ -127,6 +127,7 @@ namespace Cyvatar.src
         {
             // This Delta Time value will be used by all entities that this GameScene manages
             GameScene.dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            // Debug.WriteLine(GameScene.dt);
 
             switch (CurrentGameSceneState)
             {

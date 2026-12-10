@@ -10,7 +10,7 @@ using Cyvatar.src.GameScenes;
 
 namespace Cyvatar.src.Battle.Warriors.Player
 {
-    public class HUD
+    public class HUD : IDisposable
     {
         private readonly AttackPlayer _player;
         private readonly Vector2 _attackModeIconCoo = new Vector2(25, 54);
@@ -23,7 +23,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
         private Texture2D _playerHudImage;
         private Texture2D _taroksHudImage;
-        private Texture2D[] _manaBarImages = new Texture2D[18];
+        private List<Texture2D> _manaBarImages = new List<Texture2D>();
         private Dictionary<int, Texture2D> _attackModeImages = new();
 
         #endregion
@@ -70,7 +70,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
             // Load mana bar frames (0 to 17)
             for (int i = 0; i < 18; i++)
-                _manaBarImages[i] = GraphicManager.LoadImage(Path.Combine("Battle", "HUD", "ManaBarr", $"{i}.png"), size: new Vector2(450, 150));
+                _manaBarImages.Add(GraphicManager.LoadImage(Path.Combine("Battle", "HUD", "ManaBarr", $"{i}.png"), size: new Vector2(450, 150)));
 
             // Load attack mode icons
             for (int i = 0; i < player.AttackModesNames.Length; i++)
@@ -134,6 +134,18 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
             // Taroks HUD
             screen.Draw(_taroksHudImage, _taroksHudImageCoo, Color.White);
+        }
+
+        public void Dispose()
+        {
+            _playerHudImage?.Dispose();
+            foreach(var image in _attackModeImages.Values) image.Dispose();
+            _attackModeImages.Clear();
+            foreach (var image in _manaBarImages) image.Dispose();
+            _manaBarImages.Clear();
+
+            _taroksHudImage?.Dispose();
+            _playerHudImage?.Dispose();
         }
     }
 }

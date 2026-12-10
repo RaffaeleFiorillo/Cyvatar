@@ -1,6 +1,7 @@
 ﻿using Cyvatar.src.GameScenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.IO;
 
 
@@ -24,7 +25,7 @@ namespace Cyvatar.src.Battle.Weapons
         EnemyFire
     }
 
-    public abstract class Damager
+    public abstract class Damager : IDisposable
     {
         #region Properties
 
@@ -104,6 +105,8 @@ namespace Cyvatar.src.Battle.Weapons
         public abstract void Update();
 
         public abstract void Draw();
+
+        public abstract void Dispose();
 
         #endregion Methods
     }

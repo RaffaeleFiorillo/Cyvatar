@@ -36,5 +36,7 @@ namespace Cyvatar.src.Battle.Weapons
         {
             // GraphicManager.DrawRectangle(_hitBox, Color.Red);
         }
+
+        public override void Dispose(){}
     }
 }

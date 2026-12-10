@@ -180,6 +180,13 @@ namespace Cyvatar.src
                 Vector2.Zero, scale, SpriteEffects.None, 0f);
         }
 
+        /// <summary>
+        /// Creates Circle Textures That can be stored at one point and reused. 
+        /// Saves processing power at the cost of some memory. 
+        /// It is the preferred approach if a lot of circles need to be drawn.
+        /// </summary>
+        /// <param name="radius"></param>
+        /// <returns></returns>
         private static Texture2D CreateCircleTexture(int radius)
         {
             int diameter = radius * 2;
@@ -205,16 +212,7 @@ namespace Cyvatar.src
             return texture;
         }
 
-        public static void DrawCircle(Vector2 center, int radius, Color color)
-        {
-            Screen.Draw(
-                CreateCircleTexture(radius),
-                new Vector2(center.X - radius, center.Y - radius),
-                color
-            );
-        }
-
-        public static void DrawFilledCircle(Vector2 center, float radius, Color color)
+        public static void DrawCircle(Vector2 center, float radius, Color color)
         {
             int r = (int)radius;
 

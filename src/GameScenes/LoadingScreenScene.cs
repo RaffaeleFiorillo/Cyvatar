@@ -53,7 +53,8 @@ namespace Cyvatar.src.GameScenes
         public override void Update()
         {
             _elapsedSeconds += GameScene.dt;
-            _loadingBarFillRect.Width =  (int)(_elapsedSeconds/MinimumSeconds * BarWidth);
+            int newBarWidth = (int)(_elapsedSeconds / MinimumSeconds * BarWidth);
+            _loadingBarFillRect.Width =  newBarWidth < BarWidth ? newBarWidth : BarWidth;
 
             TimeToNextImage -= GameScene.dt;
             if (TimeToNextImage <= 0)
@@ -73,5 +74,10 @@ namespace Cyvatar.src.GameScenes
         }
 
         public override void Load() { throw new System.Exception("Error: LoadingScreenScene.Load Cannot be used. Constructor should suffice."); }
+
+        public override void Dispose()
+        {
+            _image?.Dispose();
+        }
     }
 }
