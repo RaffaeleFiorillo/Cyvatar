@@ -50,10 +50,10 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
             // Load attack pose (overrides the default "attack" image)
             // You should load this properly with your content loading system
-            Images[PlayerState.Attack] = GameSceneManager.LoadImage(Path.Combine("Battle", "Characters", "Player", "Shooting.png"));
+            Images[PlayerState.Attack] = GraphicManager.LoadImage(Path.Combine("Battle", "Characters", "Player", "Shooting.png"));
 
             // Load weapon image
-            WeaponImage = GameSceneManager.LoadImage(Path.Combine("Battle", "Weapons", $"{weaponName}", $"{weaponLevel}.png"), scale: 0.6f);
+            WeaponImage = GraphicManager.LoadImage(Path.Combine("Battle", "Weapons", $"{weaponName}", $"{weaponLevel}.png"), scale: 0.6f);
 
             Hud = new HUD(this);
         }

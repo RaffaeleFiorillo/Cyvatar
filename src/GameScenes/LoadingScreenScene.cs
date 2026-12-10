@@ -13,7 +13,7 @@ namespace Cyvatar.src.GameScenes
         #region Properties
 
         /// <summary>Minimum time (seconds) this scene stays visible per loading cycle.</summary>
-        public const float MinimumSeconds = 3f;
+        public const float MinimumSeconds = 1f;
         private float TimeToNextImage = 1.5f;
         private const int _imagesCount = 3;
 
@@ -46,7 +46,7 @@ namespace Cyvatar.src.GameScenes
         private void SwitchImage()
         {
             int imageName = Random.RandInt(_imagesCount);
-            _image = GameSceneManager.LoadImage(Path.Combine("Menu", "LoadingScreen", $"{imageName}.png"));
+            _image = GraphicManager.LoadImage(Path.Combine("Menu", "LoadingScreen", $"{imageName}.png"));
             _imageCoo = new Vector2((GameSceneManager.ScreenWidth - _image.Width)/2, 100);
         }
 

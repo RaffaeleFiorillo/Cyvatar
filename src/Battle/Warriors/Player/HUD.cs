@@ -64,13 +64,13 @@ namespace Cyvatar.src.Battle.Warriors.Player
             _player = player;
 
             // Load main HUD images
-            _playerHudImage = GameSceneManager.LoadImage(Path.Combine("Battle", "HUD", "Player_HUD.png"));
+            _playerHudImage = GraphicManager.LoadImage(Path.Combine("Battle", "HUD", "Player_HUD.png"));
 
-            _taroksHudImage = GameSceneManager.LoadImage(Path.Combine("Battle", "HUD", "Taroks_HUD.png"));
+            _taroksHudImage = GraphicManager.LoadImage(Path.Combine("Battle", "HUD", "Taroks_HUD.png"));
 
             // Load mana bar frames (0 to 17)
             for (int i = 0; i < 18; i++)
-                _manaBarImages[i] = GameSceneManager.LoadImage(Path.Combine("Battle", "HUD", "ManaBarr", $"{i}.png"), size: new Vector2(450, 150));
+                _manaBarImages[i] = GraphicManager.LoadImage(Path.Combine("Battle", "HUD", "ManaBarr", $"{i}.png"), size: new Vector2(450, 150));
 
             // Load attack mode icons
             for (int i = 0; i < player.AttackModesNames.Length; i++)
@@ -78,7 +78,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
                 string modeName = player.AttackModesNames[i];
                 string path = Path.Combine("Battle", "Weapons", player.WeaponName, modeName, "0.png");
 
-                _attackModeImages[i] = GameSceneManager.LoadImage(path, scale: 4.2f);
+                _attackModeImages[i] = GraphicManager.LoadImage(path, scale: 4.2f);
             }
         }
 

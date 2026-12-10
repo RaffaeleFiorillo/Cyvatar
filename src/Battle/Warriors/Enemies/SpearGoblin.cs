@@ -99,7 +99,7 @@ namespace Cyvatar.src.Battle.Warriors
 
     #region Throw Attack
 
-    public class SpearThrowAttack : Attack
+    public class SpearThrowAttack : FrameAttack
     {
         private bool _hasAttacked = false;
 
@@ -126,6 +126,8 @@ namespace Cyvatar.src.Battle.Warriors
                 BattleField.Damagers.Add(new GoblinThrowSpear(enemy.Coo));
                 _hasAttacked = true;  // inform that the spear has been thrown
             }
+
+            base.Update(enemy);
         }
     }
 
@@ -138,7 +140,7 @@ namespace Cyvatar.src.Battle.Warriors
         public GoblinThrowSpear(Vector2 initialCoo) : base(initialCoo, _damage, _speed, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
-            Image = GameSceneManager.LoadImage(Path.Combine(_baseImagePath, "GoblinSpear.png"), scale: 2.2f);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinSpear.png"), scale: 2.2f);
         }
 
         protected override Texture2D GetImage() { return Image; }
@@ -174,7 +176,7 @@ namespace Cyvatar.src.Battle.Warriors
 
     #region Thrust Attack
 
-    public class SpearThrustAttack : Attack
+    public class SpearThrustAttack : FrameAttack
     {
         private InvisibleDamager _spearHead;
         private bool _hasAttacked = false;
@@ -197,6 +199,7 @@ namespace Cyvatar.src.Battle.Warriors
 
         public override void Update(Enemy enemy)
         {
+            base.Update(enemy);
             HasEnded = AttackAnimation.HasEnded;
 
             // Damage is dealt when the goblin is fully extended forward.

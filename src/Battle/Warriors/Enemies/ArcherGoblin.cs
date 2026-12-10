@@ -99,7 +99,7 @@ namespace Cyvatar.src.Battle.Warriors
 
     #region Attacks
 
-    public class ArrowAttack : Attack
+    public class ArrowAttack : FrameAttack
     {
         private bool HasAttacked = false;
 
@@ -126,10 +126,12 @@ namespace Cyvatar.src.Battle.Warriors
                 BattleField.Damagers.Add(new GoblinArrow(enemy.Coo));
                 HasAttacked = true;  // inform that the spear has been thrown
             }
+
+            base.Update(enemy);
         }
     }
 
-    public class MultiArrowAttack : Attack
+    public class MultiArrowAttack : FrameAttack
     {
         private bool HasAttacked = false;
 
@@ -188,6 +190,8 @@ namespace Cyvatar.src.Battle.Warriors
                 BattleField.Damagers.Add(new GoblinArrow(enemy.Coo));
                 HasAttacked = true;  // inform that the arrow has been shot
             }
+
+            base.Update(enemy);
         }
     }
 
@@ -221,14 +225,13 @@ namespace Cyvatar.src.Battle.Warriors
         public GoblinArrow(Vector2 initialCoo) : base(initialCoo, _damage, _speed, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
-            Image = GameSceneManager.LoadImage(Path.Combine(_baseImagePath, "GoblinArrow.png"), scale: 2.2f);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinArrow.png"), scale: 2.2f);
         }
 
         protected override Texture2D GetImage() { return Image; }
 
         public override Rectangle GetHitbox()
         {
-            // Example: adjust these values to match the sprite size
             return new Rectangle((int)Coo.X, (int)Coo.Y, 100, 30);
         }
     }

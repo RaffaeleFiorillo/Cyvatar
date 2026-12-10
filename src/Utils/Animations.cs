@@ -13,6 +13,19 @@ namespace Cyvatar.src.Utils.Animations
 {
     public abstract class Animation
     {
+        /// <summary>
+        /// This must be internally set to true when the animation reaches an end (if not a loop).
+        /// </summary>
+        public bool HasEnded = false;
+
+        public abstract void UpdateCoordinates(Vector2 coo);
+        public abstract void Reset();
+        public abstract void Update();
+        public abstract void Draw();
+    }
+
+    public abstract class FrameAnimation : Animation
+    {
         protected List<Texture2D> _frames = new();
         public int CurrentFrame { get => (int)_currentFrame; }
         protected float _currentFrame;
@@ -20,13 +33,9 @@ namespace Cyvatar.src.Utils.Animations
         public readonly int FrameCount;
         protected readonly string _framesPath;
 
-        /// <summary>
-        /// This must be internally set to true when the animation reaches an end (if not a loop).
-        /// </summary>
-        public bool HasEnded = false;
-        protected Vector2 Coo { get; set; }
+        public Vector2 Coo { get; set; }
 
-        public Animation(
+        public FrameAnimation(
             string framesPath,
             Vector2 initialPosition,
             int framesCount,
@@ -40,27 +49,23 @@ namespace Cyvatar.src.Utils.Animations
             Coo = initialPosition;
 
             _frames = Enumerable.Range(0, FrameCount).Select(
-                i => GameSceneManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: imageScale)
+                i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: imageScale)
             ).ToList();
             Reset();
         }
 
-        public virtual void Reset()
+        public override void Reset()
         {
             _currentFrame = 0f;
         }
 
-        public abstract void UpdateCoordinates(Vector2 coo);
-
-        public abstract void Update(float dt);
-
-        public void Draw()
+        public override void Draw()
         {
             GraphicManager.Screen.Draw(_frames[CurrentFrame], Coo, Color.White);
         }
     }
 
-    public class LoopAnimation: Animation
+    public class LoopAnimation: FrameAnimation
     {
         private bool _firstLoop = true;
 
@@ -76,7 +81,7 @@ namespace Cyvatar.src.Utils.Animations
 
         public override void UpdateCoordinates(Vector2 coo) { }
 
-        public override void Update(float dt)
+        public override void Update()
         {
             // Avoid displaying the empty frames (0 and 1) after the first loop
             if (!_firstLoop && _currentFrame < 2f)
@@ -86,7 +91,7 @@ namespace Cyvatar.src.Utils.Animations
                 _firstLoop = false;
 
             // Advance animation withing the boundaries of the existing frames
-            _currentFrame = (_currentFrame + _frameSpeed * dt) % _frames.Count;
+            _currentFrame = (_currentFrame + _frameSpeed * GameScene.dt) % _frames.Count;
         }
 
         public override void Reset()
@@ -96,7 +101,7 @@ namespace Cyvatar.src.Utils.Animations
         }
     }
 
-    public abstract class SimpleAnimation: Animation
+    public abstract class SimpleAnimation: FrameAnimation
     {
         protected float LastFrameWaitingTime = 0;
         protected readonly float LastFrameTotalWaitingTime;
@@ -114,11 +119,11 @@ namespace Cyvatar.src.Utils.Animations
             Reset();
         }
 
-        public override void Update(float dt)
+        public override void Update()
         {
             if (_currentFrame == FrameCount - 1)
             {
-                LastFrameWaitingTime -= dt;
+                LastFrameWaitingTime -= GameScene.dt;
                 // Only when the last frame has been displayed for a certain amount of time, the Animation is considered finished
                 if (LastFrameWaitingTime <= 0)
                     HasEnded = true;
@@ -126,7 +131,7 @@ namespace Cyvatar.src.Utils.Animations
             // If animation is ongoing, Advance animation
             else if (LastFrameWaitingTime == LastFrameTotalWaitingTime)
             {
-                _currentFrame = _currentFrame + _frameSpeed * dt;
+                _currentFrame = _currentFrame + _frameSpeed * GameScene.dt;
                 if (_currentFrame > FrameCount - 1)
                     _currentFrame = FrameCount - 1;
             }
@@ -144,7 +149,7 @@ namespace Cyvatar.src.Utils.Animations
     /// This class implements an animation where the frames go from start to end and then go backwards from the end to the start.
     /// It is possible to customize a pausing interval, before the animation goes backwards.
     /// </summary>
-    public abstract class BoomerangAnimation : Animation
+    public abstract class BoomerangAnimation : FrameAnimation
     {
         protected float LastFrameWaitingTime = 0;
         protected readonly float LastFrameTotalWaitingTime;
@@ -164,14 +169,14 @@ namespace Cyvatar.src.Utils.Animations
             Reset();
         }
 
-        public override void Update(float dt)
+        public override void Update()
         {
             if (HasEnded)
                 return;
 
             if (GoingForward)
             {
-                _currentFrame += _frameSpeed * dt;
+                _currentFrame += _frameSpeed * GameScene.dt;
 
                 if (_currentFrame >= FrameCount - 1)
                 {
@@ -183,11 +188,11 @@ namespace Cyvatar.src.Utils.Animations
 
             AtMiddlePoint = true;
 
-            LastFrameWaitingTime -= dt;
+            LastFrameWaitingTime -= GameScene.dt;
             if (LastFrameWaitingTime <= 0)
             {
                 AtMiddlePoint = false;
-                _currentFrame -= _frameSpeed * dt;
+                _currentFrame -= _frameSpeed * GameScene.dt;
 
                 if (_currentFrame <= 0)
                 {

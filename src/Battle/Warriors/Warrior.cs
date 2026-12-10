@@ -37,7 +37,7 @@ namespace Cyvatar.src.Battle.Warriors
             get => _X; 
             set 
             {
-                BattleField.PlaceWarriorInCell(this, value, Y);
+                BattleField.MoveToCell(this, value, Y);
                 _X = value;
                 UpdateAfterMovement(); 
             } 
@@ -49,7 +49,7 @@ namespace Cyvatar.src.Battle.Warriors
             get => _Y; 
             set 
             {
-                BattleField.PlaceWarriorInCell(this, X, value);
+                BattleField.MoveToCell(this, X, value);
                 _Y = value;
                 UpdateAfterMovement(); 
             } 

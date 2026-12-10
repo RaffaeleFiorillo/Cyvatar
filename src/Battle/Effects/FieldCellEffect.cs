@@ -43,10 +43,16 @@ namespace Cyvatar.src.Battle.Effects
 
         public int X;
         public int Y;
+
+        /// <summary>
+        /// This is a unique way to identify the Effect (inside the BattleField.FieldEffects List).
+        /// </summary>
+        public Guid ID { get; private set; } = Guid.NewGuid();
+
         protected Vector2 Coo;
 
-        protected Animation CreationAnimation;
-        protected Animation EffectAnimation;
+        protected FrameAnimation CreationAnimation;
+        protected FrameAnimation EffectAnimation;
         public CellEffectState State { get => ToBeDeleted ? CellEffectState.Dead : _state; set { _state = value; } }
         private CellEffectState _state = CellEffectState.Creation;
 
@@ -68,7 +74,6 @@ namespace Cyvatar.src.Battle.Effects
             Y = y;
             Coo = new Vector2(20+x*189, y*-143+872);
             ActivationFrame = activationFrame;
-            BattleField.PlaceEffectInCell(this, x, y);
         }
 
         public abstract void ApplyEffect(Warrior warrior);
@@ -77,25 +82,25 @@ namespace Cyvatar.src.Battle.Effects
         {
             if (ToBeDeleted)
             {
-                BattleField.RemoveEffectFromCell(this);
+                BattleField.RemoveFromCell(this);
                 return;
             }
 
             if (CreationAnimation.CurrentFrame < ActivationFrame)
             {
                 State = CellEffectState.Creation;
-                CreationAnimation.Update(BattleScene.dt);
+                CreationAnimation.Update();
             }
             else if (CreationAnimation.CurrentFrame >= ActivationFrame && !CreationAnimation.HasEnded)
             {
                 State = CellEffectState.Activation;
-                CreationAnimation.Update(BattleScene.dt);
-                EffectAnimation.Update(BattleScene.dt);
+                CreationAnimation.Update();
+                EffectAnimation.Update();
             }
             else
             {
                 State = CellEffectState.Active;
-                EffectAnimation.Update(BattleScene.dt);
+                EffectAnimation.Update();
             }
         }
 

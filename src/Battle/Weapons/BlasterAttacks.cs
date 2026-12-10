@@ -11,18 +11,15 @@ using Cyvatar.src.Utils;
 
 namespace Cyvatar.src.Battle.Weapons
 {
-    public abstract class Bullet: Damager
+    public abstract class BlasterBullet: Damager
     {
         // Current animation frame
         public float CurrentFrame { get; set; } = 0;
 
-        protected Bullet(Vector2 playerCoo, int blasterLevel, float damage) : base(OriginType.FriendlyFire, damage)
+        protected BlasterBullet(Vector2 playerCoo, int blasterLevel, float damage) : base(OriginType.FriendlyFire, damage)
         {
             Coo = new Vector2(playerCoo.X+180 + 30*blasterLevel, playerCoo.Y + 85);
         }
-
-        // Each child must implement these methods
-        public abstract Texture2D GetFrame();
 
         public override Rectangle GetHitbox()
         {
@@ -34,16 +31,16 @@ namespace Cyvatar.src.Battle.Weapons
         public override void Draw()
         {
             // GraphicManager.DrawRectangle(GetHitbox(), Color.Red);
-            GraphicManager.Screen.Draw(GetFrame(), Coo, Color.White);  
+            GraphicManager.Screen.Draw(GetImage(), Coo, Color.White);  
         }
     }
 
-    public class BoltBullet : Bullet
+    public class BoltBullet : BlasterBullet
     {
         public const string Name = "Bolt";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Bolt");
         private static readonly List<Texture2D> Frames = Enumerable.Range(0, 5).Select(
-            i => GameSceneManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
+            i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 300;      // Speed of the Bolt (pixel/Second)
         private static int FrameSpeed = 25;  // Time between each frame of the Bolt animation (Frame/Second)
@@ -58,24 +55,24 @@ namespace Cyvatar.src.Battle.Weapons
 
         public BoltBullet(Vector2 playerCoo, int blasterLevel) : base(playerCoo, blasterLevel, _damage) { sound.Play(); }
 
-        public override Texture2D GetFrame()
-        {
-            return Frames[(int)CurrentFrame];
-        }
-
         public override void Update()
         {
             CurrentFrame = (CurrentFrame + FrameSpeed * GameScene.dt) % Frames.Count;
             Coo.X += Speed* GameScene.dt;
         }
+
+        protected override Texture2D GetImage()
+        {
+            return Frames[(int)CurrentFrame];
+        }
     }
 
-    public class ElectronBullet : Bullet
+    public class ElectronBullet : BlasterBullet
     {
         public const string Name = "Electron";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Electron");
         private static readonly List<Texture2D> Frames = Enumerable.Range(0, 6).Select(
-            i => GameSceneManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
+            i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 1000;      // Speed of the Bolt (pixel/Second)
         private static int FrameSpeed = 20;  // Time between each frame of the Bolt animation (Frame/Second)
@@ -100,7 +97,7 @@ namespace Cyvatar.src.Battle.Weapons
             return new Rectangle((int)Coo.X+10, (int)Coo.Y+10, 20, 20);
         }
 
-        public override Texture2D GetFrame()
+        protected override Texture2D GetImage()
         {
             return Frames[(int)CurrentFrame];
         }
@@ -112,12 +109,12 @@ namespace Cyvatar.src.Battle.Weapons
         }
     }
 
-    public class QuantumBullet : Bullet
+    public class QuantumBullet : BlasterBullet
     {
         public const string Name = "Quantum";
         private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Quantum");
         private static readonly List<Texture2D> Frames = Enumerable.Range(0, 7).Select(
-            i => GameSceneManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
+            i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
         ).ToList();
         private static int Speed = 300;      // Speed of the Bolt (pixel/Second)
         private static int FrameSpeed = 25;  // Time between each frame of the Bolt animation (Frame/Second)
@@ -141,7 +138,7 @@ namespace Cyvatar.src.Battle.Weapons
             
         }
 
-        public override Texture2D GetFrame()
+        protected override Texture2D GetImage()
         {
             return Frames[(int)CurrentFrame];
         }

@@ -1,14 +1,8 @@
 ﻿using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
-using System.Data.Common;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Cyvatar.src.Battle.Weapons
 {
@@ -32,8 +26,15 @@ namespace Cyvatar.src.Battle.Weapons
 
     public abstract class Damager
     {
+        #region Properties
+
         // Position in pixels
         public Vector2 Coo;
+
+        /// <summary>
+        /// Base folder where the Damagers' images can be found.
+        /// </summary>
+        protected readonly string _baseImagePath = Path.Combine("Battle", "Weapons");
 
         /// <summary>
         /// Defines if the Damager damages the Player (EnemyFire) or an Enemy (FriendlyFire).
@@ -49,7 +50,21 @@ namespace Cyvatar.src.Battle.Weapons
         /// If this Flag is set to true, the Damager should be eliminated from the BattleField.Damagers list.
         /// In other words when ToBeDeleted = True it ceases to exist.
         /// </summary>
-        public bool ToBeDeleted { get => Coo.X > GameSceneManager.ScreenWidth || Integrity <= 0; }
+        public bool ToBeDeleted {
+            get
+            {
+                if (Coo.X > GameSceneManager.ScreenWidth || Coo.X < -100)
+                    return true;
+
+                if (Coo.Y > GameSceneManager.ScreenHeight)
+                    return true;
+
+                if (Integrity <= 0)
+                    return true;
+
+                return false;
+            }
+        }
 
         /// <summary>
         /// Defines if the damager deals a continuous amount of damage instead of a one-hit damage.
@@ -61,7 +76,17 @@ namespace Cyvatar.src.Battle.Weapons
         /// </summary>
         public float Damage;
 
+        #endregion Properties
+
         protected Damager(OriginType type, float damage) { Type = type; Damage = damage; }
+
+        #region Methods
+
+        /// <summary>
+        /// The logic of which image the Damager has curerntly, is implemented by the Damager itself.
+        /// </summary>
+        /// <returns>The current image of the Damager</returns>
+        protected abstract Texture2D GetImage();
 
         /// <summary>
         /// Returns the hitbox of this Damager.
@@ -79,59 +104,10 @@ namespace Cyvatar.src.Battle.Weapons
         public abstract void Update();
 
         public abstract void Draw();
+
+        #endregion Methods
     }
 
-    public abstract class InvisibleDamager : Damager
-    {
-        protected Rectangle _hitBox;
-
-        public InvisibleDamager(OriginType origin, float damage, Vector2 referenceCoo) : base(origin, damage)
-        {
-            GenerateHitbox(referenceCoo);
-        }
-
-
-        /// <summary>
-        /// This method creates the hitbox for the damager based on a set of coordinates.
-        /// </summary>
-        /// <param name="referenceCoo"></param>
-        protected abstract void GenerateHitbox(Vector2 referenceCoo);
-
-        public override Rectangle GetHitbox() { return _hitBox; }
-
-        public void Destroy() { Integrity = 0; }
-
-        public override void Update(){}
-
-        public override void Draw() 
-        { 
-            // GraphicManager.DrawRectangle(_hitBox, Color.Red);
-        }
-    }
-
-    public abstract class SimpleProjectile : Damager
-    {
-        protected readonly float Speed;  // Speed of the spear in m/s
-        protected readonly string _baseImagePath = Path.Combine("Battle", "Weapons");
-
-        public SimpleProjectile(Vector2 initialCoo, float damage, float speed, OriginType origin) : base(origin, damage)
-        {
-            Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
-            Speed = speed;
-        }
-
-        protected abstract Texture2D GetImage();
-
-        public override void Update()
-        {
-            Coo.X -= Speed * GameScene.dt;
-        }
-
-        public override void Draw()
-        {
-            GraphicManager.Screen.Draw(GetImage(), Coo, Color.White);
-        }
-    }
 
     public class HitValue
     {

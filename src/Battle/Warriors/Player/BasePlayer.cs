@@ -14,10 +14,10 @@ namespace Cyvatar.src.Battle.Warriors.Player
     {
         protected Dictionary<PlayerState, Texture2D> Images = new Dictionary<PlayerState, Texture2D>
         {
-            {PlayerState.Idle, GameSceneManager.LoadImage(Path.Combine("Battle","Characters","Player","Idle.png")) },
-            {PlayerState.Charge, GameSceneManager.LoadImage(Path.Combine("Battle","Characters","Player","Charging.png")) },
-            // {PlayerState.Block, GameSceneManager.LoadImage(Path.Combine("Battle","Characters","Player","Block.png")) },
-            {PlayerState.Attack, GameSceneManager.LoadImage(Path.Combine("Battle","Characters","Player","Magic.png")) },
+            {PlayerState.Idle, GraphicManager.LoadImage(Path.Combine("Battle","Characters","Player","Idle.png")) },
+            {PlayerState.Charge, GraphicManager.LoadImage(Path.Combine("Battle","Characters","Player","Charging.png")) },
+            // {PlayerState.Block, GraphicManager.LoadImage(Path.Combine("Battle","Characters","Player","Block.png")) },
+            {PlayerState.Attack, GraphicManager.LoadImage(Path.Combine("Battle","Characters","Player","Magic.png")) },
         };
         protected PlayerState State = PlayerState.Idle;
         protected AuraCharge auraCharge;
@@ -153,14 +153,14 @@ namespace Cyvatar.src.Battle.Warriors.Player
         protected virtual bool Movement(List<string> pressedButtons)
         {
             int newY = pressedButtons.Contains("down") ? Y-1 : pressedButtons.Contains("up") ? Y+1 : Y;
-            if (newY != Y && BattleField.WarriorIsAllowedOnCell(this, X, newY))
+            if (newY != Y && BattleField.IsAllowedOnCell(this, X, newY))
             {
                 Y = newY;
                 return true;
             }
 
             int newX = pressedButtons.Contains("left") ? X-1 : pressedButtons.Contains("right") ? X+1 : X;
-            if (newX != X && BattleField.WarriorIsAllowedOnCell(this, newX, Y))
+            if (newX != X && BattleField.IsAllowedOnCell(this, newX, Y))
             {
                 X = newX;
                 return true;
@@ -352,8 +352,6 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             Coo = new Vector2(coo.X - 205, coo.Y - 195);
         }
-
-        public void Update() { base.Update(GameScene.dt); }
     }
 
     #endregion Mana Aura Charging
@@ -444,8 +442,6 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             Coo = new Vector2(playerPosition.X + 130, playerPosition.Y);
         }
-
-        public void Update() { base.Update(GameScene.dt); }
     }
 
     public class BlockingAnimation : SimpleAnimation
@@ -471,8 +467,6 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             Coo = new Vector2(playerPosition.X-10, playerPosition.Y -20);
         }
-
-        public void Update() { base.Update(GameScene.dt); }
     }
 
     #endregion Force Field Barrier

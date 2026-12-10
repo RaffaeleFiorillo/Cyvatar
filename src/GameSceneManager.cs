@@ -182,7 +182,6 @@ namespace Cyvatar.src
             base.Update(gameTime);
         }
 
-
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
@@ -203,18 +202,6 @@ namespace Cyvatar.src
             GraphicManager.Screen.End();
 
             base.Draw(gameTime);
-        }
-
-        /// <summary>
-        /// Called by Scenes to load images.
-        /// </summary>
-        /// <param name="path">Relative Path to the Image. It automatically starts the Path from the Content/Image/ directory.</param>
-        /// <param name="size">The required Width and Height of the Image. When given, the image is rescaled to have this size.</param>
-        /// <param name="scale">When given, the image is scaled up to this percentage size. 1.0 = 100%; 0.5 = 50%; etc.</param>
-        /// <returns>The Loaded image.</returns>
-        public static Texture2D LoadImage(string path, Vector2? size = null, float scale = 1.0f)
-        {
-            return GraphicManager.LoadImage(GameGraphicsDevice, path, size, scale);
         }
     }
 

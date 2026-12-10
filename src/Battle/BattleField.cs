@@ -9,9 +9,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Cyvatar.src.Battle
 {
@@ -71,9 +68,9 @@ namespace Cyvatar.src.Battle
         public void Load()
         {
             // === Load images (runtime loading style) ===
-            _background = GameSceneManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Field.png"));
-            _gridImage = GameSceneManager.LoadImage(Path.Combine("Battle", "Fields", "Grid.png"));
-            _frontBase = GameSceneManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Base.png"));
+            _background = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Field.png"));
+            _gridImage = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "Grid.png"));
+            _frontBase = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Base.png"));
 
             // Create player
             _player = new BlasterPlayer();
@@ -81,47 +78,94 @@ namespace Cyvatar.src.Battle
 
             // Field.PrintGrid();
 
-            Enemies.Add(new SpearGoblin());
-            Enemies.Add(new ArcherGoblin());
-            Enemies.Add(new ArcherGoblin());
-            Enemies.Add(new ShamanGoblin());
-            
-            FieldEffects.Add(new LavaFloorEffect(0, 0));
-            FieldEffects.Add(new LavaFloorEffect(6, 2));
+            AddToBattleField(new SpearGoblin());
+            AddToBattleField(new ArcherGoblin());
+            AddToBattleField(new ArcherGoblin());
+            AddToBattleField(new ShamanGoblin());
+
+            AddToBattleField(new LavaFloorEffect(0, 0));
+            AddToBattleField(new LavaFloorEffect(6, 2));
         }
 
-        public static bool WarriorIsAllowedOnCell(Warrior warrior, int x, int y)
+        #region Warrior
+
+        /// <summary>
+        /// If the Warrior is an Enemy, it is also added to the active Enemies (the list BattleField.Enemies).
+        /// </summary>
+        /// <param name="warrior"></param>
+        public static void AddToBattleField(Warrior warrior)
+        {
+            if (warrior is Enemy) Enemies.Add((Enemy)warrior);
+            Grid[warrior.X][warrior.Y].warrior = warrior; // Add warrior to grid (specific cell)
+        }
+
+        /// <summary>
+        /// Checks if a Warrior is allowed to be (moved) on a Cell.
+        /// </summary>
+        /// <param name="warrior"></param>
+        /// <param name="x">X coordinate of the cell that is being checked</param>
+        /// <param name="y">Y coordinate of the cell that is being checked</param>
+        /// <returns>true: The warrior can be placed on the Cell; false: The warrior cannot be placed on the Cell</returns>
+        public static bool IsAllowedOnCell(Warrior warrior, int x, int y)
         {
             if (x >= 0 && x < ColumnCount && y >= 0 && y < RowCount)
                 return !Grid[x][y].IsUnoccupied && warrior.Side == Grid[x][y].Side;
             return false;
         }
 
-        public static bool EffectIsAllowedOnCell(FieldCellEffect effect, int x, int y)
+        /// <summary>
+        /// Moves the Warrior to a specific Cell of the Grid.
+        /// </summary>
+        public static void MoveToCell(Warrior warrior, int newX, int newY)
+        {
+            Grid[warrior.X][warrior.Y].warrior = null; // Remove warrior from previous position
+            Grid[newX][newY].warrior = warrior;  // Place warrior into new position
+        }
+
+        /// <summary>
+        /// Removes the Warrior from the BattleField (the specific Cell of the Grid where it was placed).
+        /// If the Warrior is an Enemy, it is also removed from the active Enemies (the list BattleField.Enemies).
+        /// </summary>
+        public static void RemoveFromCell(Warrior warrior)
+        {
+            Grid[warrior.X][warrior.Y].warrior = null; // Remove warrior from previous position
+        }
+
+        #endregion Warrior
+
+        #region Effects
+
+        /// <summary>
+        /// Adds the Effect to the BattleField, in a specific Cell of the Grid.
+        /// The Effect is also added to the active Effects (the list BattleField.FieldEffects).
+        /// </summary>
+        public static void AddToBattleField(FieldCellEffect effect)
+        {
+            FieldEffects.Add(effect);
+            Grid[effect.X][effect.Y].Effect = effect; // Add effect to grid (specific cell)
+        }
+
+        /// <summary>
+        /// Checks if an Effect is allowed to be (moved) on a Cell.
+        /// </summary>
+        /// <param name="x">X coordinate of the cell that is being checked</param>
+        /// <param name="y">Y coordinate of the cell that is being checked</param>
+        /// <returns>true: The Effect can be placed on the Cell; false: The Effect cannot be placed on the Cell</returns>
+        public static bool IsAllowedOnCell(FieldCellEffect effect, int x, int y)
         {
             return Grid[x][y].Effect == null;
         }
 
-        public static void PlaceWarriorInCell(Warrior warrior, int x, int y)
-        {
-            Grid[warrior.X][warrior.Y].warrior = null; // Remove warrior from previous position
-            Grid[x][y].warrior = warrior;  // Place warrior into new position
-        }
-
-        public static void RemoveWarriorFromCell(Warrior warrior)
-        {
-            Grid[warrior.X][warrior.Y].warrior = null; // Remove warrior from previous position
-        }
-
-        public static void PlaceEffectInCell(FieldCellEffect effect, int x, int y)
-        {
-            Grid[x][y].Effect = effect;
-        }
-
-        public static void RemoveEffectFromCell(FieldCellEffect effect)
+        /// <summary>
+        /// Removes the Effect from the BattleField (the specific Cell of the Grid where it was placed).
+        /// The Effect is also removed from the active Effects (the list BattleField.FieldEffects).
+        /// </summary>
+        public static void RemoveFromCell(FieldCellEffect effect)
         {
             Grid[effect.X][effect.Y].Effect = null;
         }
+
+        #endregion Effects
 
         public void Update(List<string> pressedButtons)
         {
@@ -239,6 +283,20 @@ namespace Cyvatar.src.Battle
         public FieldCell(FieldSide side)
         {
             Side = side;
+        }
+
+        /// <summary>
+        /// The Pixel Coordinates of the center of a cell that is localized on a certain position of the BattleField's Grid.
+        /// </summary>
+        /// <param name="x">X coordinate of the Cell on the BattleField's Grid.</param>
+        /// <param name="y">Y coordinate of the Cell on the BattleField's Grid.</param>
+        /// <returns></returns>
+        public static Vector2 GetCellCenterCoo(int x, int y)
+        {
+            int topLeftCornerX = 20 + x*191;
+            int topLeftCornerY = 870 - y*145;
+
+            return new Vector2(topLeftCornerX + 89, topLeftCornerY + 65);
         }
     }
 }

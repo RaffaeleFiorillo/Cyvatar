@@ -1,13 +1,14 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Cyvatar.src.Battle.Warriors;
+using Cyvatar.src.GameScenes;
+using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Animations;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Cyvatar.src.Battle.Warriors;
-using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils.Animations;
-using Cyvatar.src.Utils;
 
 namespace Cyvatar.src.Battle.Weapons
 {
@@ -46,7 +47,7 @@ namespace Cyvatar.src.Battle.Weapons
 
         public void UpdateCoordinates(Vector2 coo)
         {
-            foreach (var attack in MoveSet) attack.AttackAnimation.UpdateCoordinates(coo);
+            foreach (var attack in MoveSet) attack.UpdateCoordinates(coo);
         }
 
         public void Update()
@@ -63,14 +64,13 @@ namespace Cyvatar.src.Battle.Weapons
             }
 
             ActiveAttack?.Update(MoveSetOwner);
-            ActiveAttack?.AttackAnimation.Update(GameScene.dt);
 
             if (ActiveAttack != null && ActiveAttack.HasEnded) EndAttackState();
         }
 
         public void Draw()
         {
-            ActiveAttack?.AttackAnimation.Draw();
+            ActiveAttack?.Draw();
         }
     }
 
@@ -80,28 +80,23 @@ namespace Cyvatar.src.Battle.Weapons
     public abstract class Attack
     {
         /// <summary>
-        /// Animation of the Enemy warrior when he performs this attack.
-        /// </summary>
-        public Animation AttackAnimation;
-
-        /// <summary>
         /// Time the enemy has to wait after using this attack.
         /// </summary>
         public float CooldownTime;
 
         public bool HasEnded = false;
 
-        public Attack(Animation attackAnimation, float cooldownTime)
+        public Attack(float cooldownTime)
         {
-            AttackAnimation = attackAnimation;
             CooldownTime = cooldownTime;
         }
 
         public virtual void Reset()
         {
             HasEnded = false;
-            AttackAnimation.Reset();
         }
+
+        public abstract void UpdateCoordinates(Vector2 coo);
 
         /// <summary>
         /// This method should be called, by the AttackMoveset class that holds it.
@@ -109,5 +104,41 @@ namespace Cyvatar.src.Battle.Weapons
         /// </summary>
         /// <param name="enemy">The Enemy Warrior performing the attack.</param>
         public abstract void Update(Enemy enemy);
+
+        public abstract void Draw();
+    }
+
+    public abstract class FrameAttack : Attack
+    {
+        /// <summary>
+        /// Animation of the Enemy warrior when he performs this attack.
+        /// </summary>
+        public FrameAnimation AttackAnimation;
+
+        public FrameAttack(FrameAnimation attackAnimation, float cooldownTime) : base(cooldownTime)
+        {
+            AttackAnimation = attackAnimation;
+        }
+
+        public override void Reset()
+        {
+            base.Reset();
+            AttackAnimation.Reset();
+        }
+
+        public override void UpdateCoordinates(Vector2 coo)
+        {
+            AttackAnimation.UpdateCoordinates(coo);
+        }
+
+        public override void Update(Enemy enemy)
+        {
+            AttackAnimation.Update();
+        }
+
+        public override void Draw()
+        {
+            AttackAnimation.Draw();
+        }
     }
 }

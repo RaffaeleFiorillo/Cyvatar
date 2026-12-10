@@ -20,7 +20,7 @@ namespace Cyvatar.src.Battle.Warriors
         public Goblin(GoblinType type, int x, int y, float imageScale, float hp) : base(x, y, hp) 
         {
             Type = type;
-            IdleImage = GameSceneManager.LoadImage(Path.Combine(FullImagesPath, "Idle.png"), scale: imageScale);
+            IdleImage = GraphicManager.LoadImage(Path.Combine(FullImagesPath, "Idle.png"), scale: imageScale);
             UpdateAfterMovement();
             HitBox = new Rectangle((int)Coo.X + 20, (int)Coo.Y + 30, 100, 120);
             HpBorderCoo = new Vector2((int)Coo.X + IdleImage.Width + 20, (int)Coo.Y + 5);

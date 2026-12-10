@@ -1,9 +1,10 @@
 ﻿using Cyvatar.src.Battle.Weapons;
 using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -45,12 +46,17 @@ namespace Cyvatar.src.Battle.Warriors
     {
         #region Properties
 
+        /// <summary>
+        /// This is a unique way to identify the Enemy (inside the BattleField.Enemies List).
+        /// </summary>
+        public Guid ID { get; private set; } = Guid.NewGuid();
+
         public EnemyState State = EnemyState.Idle;
         protected Texture2D IdleImage;
 
         protected static readonly string BaseImagesPath = Path.Combine("Battle", "Characters", "Enemies");
 
-        protected static readonly Texture2D HpBarrBorder = GameSceneManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "HpBarrBorder.png"));
+        protected static readonly Texture2D HpBarrBorder = GraphicManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "HpBarrBorder.png"));
         protected Vector2 HpBorderCoo;
         protected Rectangle HpRectangle;
         protected Color HpColor = Color.Green;
@@ -93,10 +99,10 @@ namespace Cyvatar.src.Battle.Warriors
             if (MovingCooldownTime > 0)
                 return;
 
-            if (Random.RandDouble() < YMovingProbability)
+            if (Utils.Random.RandDouble() < YMovingProbability)
             {
-                int newY = Random.RandDouble() > 0.5f ? Y-1 : Y+1;
-                if (newY != Y && BattleField.WarriorIsAllowedOnCell(this, X, newY))
+                int newY = Utils.Random.RandDouble() > 0.5f ? Y-1 : Y+1;
+                if (newY != Y && BattleField.IsAllowedOnCell(this, X, newY))
                 {
                     Y = newY;
                     MovingCooldownTime = MaxMovingCooldownTime;
@@ -104,10 +110,10 @@ namespace Cyvatar.src.Battle.Warriors
                 }
             }
 
-            if (Random.RandDouble() < XMovingProbability)
+            if (Utils.Random.RandDouble() < XMovingProbability)
             {
-                int newX = Random.RandDouble() > 0.5f ? X-1 : X+1;
-                if (newX != X && BattleField.WarriorIsAllowedOnCell(this, newX, Y))
+                int newX = Utils.Random.RandDouble() > 0.5f ? X-1 : X+1;
+                if (newX != X && BattleField.IsAllowedOnCell(this, newX, Y))
                 {
                     X = newX;
                     MovingCooldownTime = MaxMovingCooldownTime;
@@ -154,8 +160,8 @@ namespace Cyvatar.src.Battle.Warriors
             switch (State)
             {
                 case EnemyState.Dead:
-                    DeathAnimation.Update(GameScene.dt);
-                    if (IsDead) BattleField.RemoveWarriorFromCell(this);
+                    DeathAnimation.Update();
+                    if (IsDead) BattleField.RemoveFromCell(this);
                     break;
 
                 case EnemyState.Attacking:
@@ -167,7 +173,7 @@ namespace Cyvatar.src.Battle.Warriors
                     Move();
                     // When not attacking, the attacking cooldown progresses
                     AttackingCooldownTime -= GameScene.dt;
-                    if (AttackingCooldownTime <= 0 && Random.RandDouble() <= AttackingProbability)
+                    if (AttackingCooldownTime <= 0 && Utils.Random.RandDouble() <= AttackingProbability)
                     {
                         State = EnemyState.Attacking;
                     }

@@ -66,8 +66,6 @@ namespace Cyvatar.src.Battle.Effects
         {
             Coo = coo;
         }
-
-        public void Update() { base.Update(GameScene.dt); }
     }
 
     internal class LavaFloorCreationAnimation : SimpleAnimation

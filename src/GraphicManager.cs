@@ -9,9 +9,10 @@ namespace Cyvatar.src
 {
     public static class GraphicManager
     {
-        public static SpriteBatch Screen;
-        public static ContentManager Content;
+        public static SpriteBatch Screen { get; set; }
+        public static ContentManager Content { get; set; }
         public static string BaseImagePath = Path.Combine(Directory.GetCurrentDirectory(), "Content", "Images");
+        private static GraphicsDevice GameGraphicsDevice { get => GameSceneManager.GameGraphicsDevice; }
 
         /// <summary>
         /// Helper to draw colored rectangles (since MonoGame has no built-in DrawRectangle with color).
@@ -31,13 +32,13 @@ namespace Cyvatar.src
         }
         private static Texture2D _pixel;
 
-        private static Texture2D ResizeTexture(GraphicsDevice graphicsDevice, Texture2D original, Vector2 newSize)
+        private static Texture2D ResizeTexture(Texture2D original, Vector2 newSize)
         {
             int width = (int)newSize.X;
             int height = (int)newSize.Y;
 
             Texture2D resized = new Texture2D(
-                graphicsDevice,
+                GameGraphicsDevice,
                 width,
                 height
             );
@@ -63,16 +64,23 @@ namespace Cyvatar.src
             return resized;
         }
 
-        public static Texture2D LoadImage(GraphicsDevice graphicsDevice, string path, Vector2? size = null, float scale=1.0f)
+        /// <summary>
+        /// Called by Scenes to load images.
+        /// </summary>
+        /// <param name="path">Relative Path to the Image. It automatically starts the Path from the Content/Image/ directory.</param>
+        /// <param name="size">The required Width and Height of the Image. When given, the image is rescaled to have this size.</param>
+        /// <param name="scale">When given, the image is scaled up to this percentage size. 1.0 = 100%; 0.5 = 50%; etc.</param>
+        /// <returns>The Loaded image.</returns>
+        public static Texture2D LoadImage(string path, Vector2? size = null, float scale=1.0f)
         {
-            Texture2D image = Texture2D.FromFile(graphicsDevice, Path.Combine(BaseImagePath, path));
+            Texture2D image = Texture2D.FromFile(GameGraphicsDevice, Path.Combine(BaseImagePath, path));
 
             if (size != null)
-                return ResizeTexture(graphicsDevice, image, size.Value);
+                return ResizeTexture(image, size.Value);
             else if (scale != 1.0f)
             {
                 Vector2 newSize = new Vector2((image.Width * scale), (image.Height * scale));
-                return ResizeTexture(graphicsDevice, image, newSize);
+                return ResizeTexture(image, newSize);
             }
 
             return image;
@@ -170,6 +178,59 @@ namespace Cyvatar.src
 
             Screen.DrawString(font, text, position, color, 0f,
                 Vector2.Zero, scale, SpriteEffects.None, 0f);
+        }
+
+        private static Texture2D CreateCircleTexture(int radius)
+        {
+            int diameter = radius * 2;
+            Texture2D texture = new Texture2D(GameGraphicsDevice, diameter, diameter);
+
+            Color[] colorData = new Color[diameter * diameter];
+
+            for (int y = 0; y < diameter; y++)
+            {
+                for (int x = 0; x < diameter; x++)
+                {
+                    float dx = x - radius;
+                    float dy = y - radius;
+
+                    if (dx * dx + dy * dy <= radius * radius)
+                        colorData[y * diameter + x] = Color.White;
+                    else
+                        colorData[y * diameter + x] = Color.Transparent;
+                }
+            }
+
+            texture.SetData(colorData);
+            return texture;
+        }
+
+        public static void DrawCircle(Vector2 center, int radius, Color color)
+        {
+            Screen.Draw(
+                CreateCircleTexture(radius),
+                new Vector2(center.X - radius, center.Y - radius),
+                color
+            );
+        }
+
+        public static void DrawFilledCircle(Vector2 center, float radius, Color color)
+        {
+            int r = (int)radius;
+
+            for (int y = -r; y <= r; y++)
+            {
+                float x = MathF.Sqrt(radius * radius - y * y);
+
+                Rectangle line = new Rectangle(
+                    (int)(center.X - x),
+                    (int)(center.Y + y),
+                    (int)(x * 2) + 1,
+                    1
+                );
+
+                Screen.Draw(_pixel, line, color);
+            }
         }
     }
 }

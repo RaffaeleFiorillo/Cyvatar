@@ -1,8 +1,15 @@
-﻿using Cyvatar.src.Battle.Weapons;
+﻿using Cyvatar.src.Battle.Effects;
+using Cyvatar.src.Battle.Weapons;
+using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Net;
 
 namespace Cyvatar.src.Battle.Warriors
 {
@@ -13,7 +20,7 @@ namespace Cyvatar.src.Battle.Warriors
         public ShamanGoblin() : base(
             GoblinType.ShamanGoblin,
             7, // Random.RandRanget(5, 8),
-            Random.RandRange(0, 3),
+            Utils.Random.RandRange(0, 3),
             _imageScale,
             100
         )
@@ -83,26 +90,6 @@ namespace Cyvatar.src.Battle.Warriors
         }
     }
 
-    public class ShamanGoblinMagicAnimation : SimpleAnimation
-    {
-        public ShamanGoblinMagicAnimation(Vector2 goblinPosition, float imageScale) : base
-        (
-            Path.Combine("Battle", "Characters", "Enemies", "ShamanGoblin", "Magic"), // Path to the frames
-            goblinPosition,  // InitialPosition
-            4,               // FramesCount
-            6f,              // Frame Speed (F/s)
-            0.8f,            // Last Frame Time before animation Ends (s)
-            imageScale       // scale for the frame images in the animation
-        )
-        {
-        }
-
-        public override void UpdateCoordinates(Vector2 goblinPosition)
-        {
-            Coo = goblinPosition;
-        }
-    }
-
 
     public class ShamanGoblinMoveSet : AttackMoveSet
     {
@@ -112,33 +99,326 @@ namespace Cyvatar.src.Battle.Warriors
         }
     }
 
+
     public class FireBombAttack : Attack
     {
         private bool _hasAttacked = false;
 
-        public FireBombAttack(Vector2 goblinCoo, float imageScale) : base(
-            new ShamanGoblinMagicAnimation(goblinCoo, imageScale),
-            2  // Cooldown time in seconds
-        )
-        { }
+        private ShamanGoblinMagicAnimation Animation;
+
+        public FireBombAttack(Vector2 goblinCoo, float imageScale) : base(2)
+        {
+            Animation = new ShamanGoblinMagicAnimation(goblinCoo, imageScale);
+        }
+
+        public override void UpdateCoordinates(Vector2 coo)
+        {
+            Animation.UpdateCoordinates(coo);
+        }
 
         public override void Reset()
         {
             base.Reset();
+            Animation.Reset();
             _hasAttacked = false;
         }
 
         public override void Update(Enemy enemy)
         {
-            HasEnded = AttackAnimation.HasEnded;
+            HasEnded = Animation.HasEnded;
 
-            // On the last frame, if the spear hasn't been thrown yet, it throws it
-            if (AttackAnimation.CurrentFrame == AttackAnimation.FrameCount - 1 && !_hasAttacked)
+            // If the animation is in Launching State, if the spear hasn't been thrown yet, it throws it
+            if (Animation.State == ShamanGoblinMagicAnimation.AnimationState.Launching && !_hasAttacked)
             {
-                // Adds the Spear to the list of damagers in the Battle Field
-                BattleField.Damagers.Add(new GoblinThrowSpear(enemy.Coo));
+                // Adds the FireBomb to the list of damagers in the Battle Field
+                BattleField.Damagers.Add(new FireBomb(Animation.FireBombCoo, enemy.Y));
                 _hasAttacked = true;  // inform that the spear has been thrown
+            }
+
+            Animation.Update();
+        }
+
+        public override void Draw()
+        {
+            Animation.Draw();
+        }
+    }
+
+    public class ShamanGoblinMagicAnimation : Animation
+    {
+        public enum AnimationState
+        {
+            Charging,
+            Launching
+        }
+
+        private Vector2 Coo { get => InvokingAnimation.Coo; }
+        public Vector2 FireBombCoo { get => FireBombCreation.Center+new Vector2(0, -30); }
+        public AnimationState State = AnimationState.Charging;
+        private ShamanGoblinMagicInvokingAnimation InvokingAnimation;
+        private FireBombCreationAnimation FireBombCreation;
+        private Texture2D LaunchImage;
+
+        private const float TimeInLaunchState = 1;
+        private float TimeLeftInLaunchState = TimeInLaunchState;
+
+        public ShamanGoblinMagicAnimation(Vector2 goblinPosition, float imageScale)
+        {
+            InvokingAnimation = new ShamanGoblinMagicInvokingAnimation(goblinPosition, imageScale);
+            LaunchImage = GraphicManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "ShamanGoblin", "Launch.png"), scale: imageScale);
+
+            FireBombCreation = new FireBombCreationAnimation(GetFireBombCoordinates());
+        }
+
+        public override void Reset()
+        {
+            InvokingAnimation.Reset();
+            HasEnded = false;
+            State = AnimationState.Charging;
+            FireBombCreation = new FireBombCreationAnimation(GetFireBombCoordinates());
+
+            TimeLeftInLaunchState = TimeInLaunchState;
+        }
+
+        public override void UpdateCoordinates(Vector2 goblinPosition)
+        {
+            Debug.WriteLine($"Updating ShamanGoblinMagicAnimation: {goblinPosition}");
+            InvokingAnimation.UpdateCoordinates(goblinPosition);
+            FireBombCreation = new FireBombCreationAnimation(GetFireBombCoordinates());
+        }
+
+        private Vector2 GetFireBombCoordinates()
+        {
+            return new Vector2(Coo.X, Coo.Y +100);
+        }
+
+        public override void Update()
+        {
+            switch (State)
+            {
+                case AnimationState.Charging:
+                    InvokingAnimation.Update();
+                    if (InvokingAnimation.HasEnded) InvokingAnimation.Reset();
+                    FireBombCreation.Update();
+
+                    if (FireBombCreation.HasEnded) State = AnimationState.Launching;
+                    break;
+
+                case AnimationState.Launching:
+                    TimeLeftInLaunchState -= GameScene.dt;
+                    HasEnded = TimeLeftInLaunchState <= 0;
+                    break;
+            }
+        }
+
+        public override void Draw()
+        {
+            switch (State)
+            {
+                case AnimationState.Charging:
+                    InvokingAnimation.Draw();
+                    FireBombCreation.Draw();
+                    break;
+
+                case AnimationState.Launching:
+                    GraphicManager.Screen.Draw(LaunchImage, Coo, Color.White);
+                    break;
+            }
+        }
+
+    }
+
+    public class ShamanGoblinMagicInvokingAnimation : BoomerangAnimation
+    {
+        public ShamanGoblinMagicInvokingAnimation(Vector2 goblinPosition, float imageScale) : base(
+            Path.Combine("Battle", "Characters", "Enemies", "ShamanGoblin", "MagicInvocation"), // Path to the frames
+            goblinPosition,  // InitialPosition
+            3,               // FramesCount
+            6f,              // Frame Speed (F/s)
+            0.1f,
+            imageScale       // scale for the frame images in the animation
+        )
+        {
+        }
+
+        public override void UpdateCoordinates(Vector2 coo)
+        {
+            Coo = coo;
+        }
+    }
+
+    public class FireBomb : ParabolicProjectile
+    {
+        private static Texture2D Image;
+        private const float _speed = 1400;  // Speed of the spear in m/s
+        private const float _damage = 80;
+
+        public FireBomb(Vector2 initialCoo, int wY) : base(initialCoo, _damage, _speed, wY, OriginType.EnemyFire)
+        {
+            Coo = new Vector2(initialCoo.X-20, initialCoo.Y + 50);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "FireBomb.png"), scale: 0.5f);
+        }
+
+        public override Rectangle GetHitbox()
+        {
+            if (State == ParabolicProjectileState.AtDestination)
+                return new Rectangle((int)Coo.X, (int)Coo.Y, 59, 30);
+
+            return Rectangle.Empty;
+
+        }
+
+        protected override Texture2D GetImage()
+        {
+            return Image;
+        }
+
+        public override void Update()
+        {
+            base.Update();
+            if (State == ParabolicProjectileState.AtDestination)
+            {
+                Integrity = 0;
+                LavaFloorEffect lavaEffect = new LavaFloorEffect(DestinationX, DestinationY);
+                BattleField.AddToBattleField(lavaEffect);
             }
         }
     }
+
+    public class FireBombCreationAnimation
+    {
+        private class Particle
+        {
+            public Vector2 Position;
+            public Vector2 Velocity;
+            public int Size;
+            public Color Color;
+        }
+
+        #region Properties
+
+        private readonly List<Color> ParticleColors = new List<Color>{Color.Red, Color.OrangeRed, Color.Orange, Color.Yellow};
+        private readonly List<Particle> _particles = new();
+        private readonly List<Particle> _randomParticles = new();
+
+        private float _spawnTimer;
+        private float _spawnInterval = 0.035f;
+
+        public Vector2 Center { get; set; }
+
+        // Particle settings
+        public float ParticleSpeed { get; set; } = 150f;
+        public float MinSpawnDistance { get; set; } = 30f;
+        public float MaxSpawnDistance { get; set; } = 100f;
+        public int MinParticleSize { get; set; } = 1;
+        public int MaxParticleSize { get; set; } = 5;
+
+        // Circle settings
+        public float Radius { get; private set; } = 1f;
+        public float MaxRadius { get; set; } = 25f;
+        public float RadiusGrowthPerParticle { get; set; } = 0.35f;
+
+        public Color CircleColor { get; set; } = Color.OrangeRed;
+
+        public bool HasEnded => Radius >= MaxRadius && _particles.Count == 0;
+
+        #endregion Properties
+
+        public FireBombCreationAnimation(Vector2 center)
+        {
+            Center = center;
+        }
+
+
+        private void SpawnParticle()
+        {
+            float angle = (float)(Utils.Random.RandDouble() * Math.PI * 2);
+
+            float distance = MinSpawnDistance + (float)Utils.Random.RandDouble() * (MaxSpawnDistance - MinSpawnDistance);
+
+            Vector2 offset = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
+
+            Particle particle = new Particle
+            {
+                Position = Center + offset,
+                Velocity = Vector2.Zero,
+                Size = Utils.Random.RandRange(MinParticleSize, MaxParticleSize + 1),
+                Color = GetRandomFireColor()
+            };
+
+            _particles.Add(particle);
+        }
+
+        private Color GetRandomFireColor()
+        {
+            return Utils.Random.ChooseRandom(ParticleColors);
+        }
+
+        public void Update()
+        {
+            // Spawn particles until the circle reaches its maximum radius.
+            if (Radius < MaxRadius)
+            {
+                _spawnTimer += BattleScene.dt;
+
+                while (_spawnTimer >= _spawnInterval)
+                {
+                    _spawnTimer -= _spawnInterval;
+                    SpawnParticle();
+                }
+            }
+
+            // Update existing particles.
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                Particle particle = _particles[i];
+
+                Vector2 toCenter = Center - particle.Position;
+                float distance = toCenter.Length();
+
+                float movement = ParticleSpeed * BattleScene.dt;
+
+                if (distance <= movement || distance <= 0.001f)
+                {
+                    _particles.RemoveAt(i);
+
+                    // Every converging particle makes the fireball grow.
+                    Radius = Math.Min(Radius + RadiusGrowthPerParticle, MaxRadius);
+                }
+                else
+                {
+                    particle.Position += Vector2.Normalize(toCenter) * movement;
+                }
+            }
+        }
+
+        public void Draw()
+        {
+            // Draw the growing central fireball.
+            // GraphicManager.DrawFilledCircle(Center, Radius, CircleColor);
+
+            for (int i = 0; i <= 30; i++)
+            {
+                GraphicManager.DrawCircle(
+                    Center + new Vector2(-Utils.Random.RandInt((int)(Radius * 1)), -Utils.Random.RandInt((int)(Radius * 1))),
+                    10,
+                    Utils.Random.ChooseRandom(ParticleColors));
+            }
+
+            // Draw converging particles.
+            foreach (Particle particle in _particles)
+            {
+                Rectangle rectangle = new Rectangle(
+                    (int)particle.Position.X,
+                    (int)particle.Position.Y,
+                    particle.Size,
+                    particle.Size
+                );
+
+                GraphicManager.DrawRectangle(rectangle, particle.Color);
+            }
+
+        }
+    }
+
 }
