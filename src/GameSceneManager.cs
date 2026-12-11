@@ -156,6 +156,7 @@ namespace Cyvatar.src
                         if (_loadTask.IsFaulted)
                             throw new Exception($"Failed to load GameScene {_currentGameScene.Link}", _loadTask.Exception.GetBaseException());
 
+                        _loadingScreenScene.Dispose();
                         CurrentGameSceneState = GameSceneState.Running;
                     }
                     break;
@@ -175,6 +176,7 @@ namespace Cyvatar.src
 
                     // SaveGameSession();
                     // _currentGameScene.Unload();   // optional: release the old scene's images/sounds
+                    _currentGameScene.Dispose();
                     _currentGameScene = _gameScenes[NextGameScene];
                     CurrentGameSceneState = GameSceneState.Unloaded;
                     break;
