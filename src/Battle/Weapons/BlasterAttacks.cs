@@ -16,7 +16,6 @@ namespace Cyvatar.src.Battle.Weapons
         // Current animation frame
         public float CurrentFrame { get; set; } = 0;
         protected static readonly List<Texture2D> Frames;
-        private Texture2D Image { get => Frames[(int)CurrentFrame]; }
 
         protected BlasterBullet(Vector2 playerCoo, int blasterLevel, float damage) : base(OriginType.FriendlyFire, damage)
         {
@@ -33,7 +32,7 @@ namespace Cyvatar.src.Battle.Weapons
         public override void Draw()
         {
             // GraphicManager.DrawRectangle(GetHitbox(), Color.Red);
-            GraphicManager.Screen.Draw(Image, Coo, Color.White);  
+            GraphicManager.Screen.Draw(GetImage(), Coo, Color.White);  
         }
 
         public override void Dispose()

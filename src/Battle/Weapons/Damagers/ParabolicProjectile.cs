@@ -23,6 +23,7 @@ namespace Cyvatar.src.Battle.Weapons
         protected int DestinationX;
         protected int DestinationY;
         protected Vector2 Speed;  // Speed of the 
+
         protected ParabolicProjectileState State
         {
             get
@@ -69,7 +70,6 @@ namespace Cyvatar.src.Battle.Weapons
         {
             DestinationX = Utils.Random.RandInt(5);
             DestinationY = y;
-            Debug.WriteLine($"Firebomb at: ({DestinationX}, {DestinationY})");
             return FieldCell.GetCellCenterCoo(DestinationX, y);
         }
 

@@ -1,12 +1,12 @@
 ﻿using Cyvatar.src.GameScenes;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
+
 
 namespace Cyvatar.src.Battle.Weapons
 {
     public abstract class SimpleProjectile : Damager
     {
-        protected readonly float Speed;  // Speed of the projectile in m/s
+        protected float Speed;  // Speed of the projectile in m/s
 
         public SimpleProjectile(Vector2 initialCoo, float damage, float speed, OriginType origin) : base(origin, damage)
         {
