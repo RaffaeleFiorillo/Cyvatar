@@ -1,0 +1,88 @@
+﻿using Cyvatar.src.Battle.Weapons;
+using Cyvatar.src.Utils.Animations;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System.IO;
+
+
+namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
+{
+    public class SpearThrowAttack : FrameAttack
+    {
+        private bool _hasAttacked = false;
+
+        public SpearThrowAttack(Vector2 goblinCoo, float imageScale) : base(
+            new SpearThrowAnimation(goblinCoo, imageScale),
+            2  // Cooldown time in seconds
+        )
+        { }
+
+        public override void Reset()
+        {
+            base.Reset();
+            _hasAttacked = false;
+        }
+
+        public override void Update(Enemy enemy)
+        {
+            HasEnded = AttackAnimation.HasEnded;
+
+            // On the last frame, if the spear hasn't been thrown yet, it throws it
+            if (AttackAnimation.CurrentFrame == AttackAnimation.FrameCount - 1 && !_hasAttacked)
+            {
+                // Adds the Spear to the list of damagers in the Battle Field
+                BattleField.Damagers.Add(new Spear(enemy.Coo));
+                _hasAttacked = true;  // inform that the spear has been thrown
+            }
+
+            base.Update(enemy);
+        }
+    }
+
+
+    public class Spear : SimpleProjectile
+    {
+        private static Texture2D Image;
+        private const float _damage = 30;
+        protected const float _speed = 600;  // Speed of the spear in m/s
+
+        public Spear(Vector2 initialCoo) : base(initialCoo, _damage, _speed, OriginType.EnemyFire)
+        {
+            Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinSpear.png"), scale: 2.2f);
+        }
+
+        protected override Texture2D GetImage() { return Image; }
+
+        public override Rectangle GetHitbox()
+        {
+            // Example: adjust these values to match the sprite size
+            return new Rectangle((int)Coo.X, (int)Coo.Y, 100, 30);
+        }
+
+        public override void Dispose()
+        {
+            Image?.Dispose();
+        }
+    }
+
+    public class SpearThrowAnimation : SimpleAnimation
+    {
+        public SpearThrowAnimation(Vector2 goblinPosition, float imageScale) : base
+            (
+                Path.Combine("Battle", "Characters", "Enemies", "SpearGoblin", "Throw"), // Path to the frames
+                goblinPosition,  // InitialPosition
+                6,               // FramesCount
+                6f,              // Frame Speed (F/s)
+                1.5f,            // Last Frame Time before animation Ends (s)
+                imageScale       // scale for the frame images in the animation
+            )
+        {
+        }
+
+        public override void UpdateCoordinates(Vector2 goblinPosition)
+        {
+            Coo = goblinPosition;
+        }
+    }
+}
