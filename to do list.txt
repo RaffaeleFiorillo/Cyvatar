@@ -11,7 +11,7 @@ This table shows stuff to be done in the future (to expand the game or to fix bu
 -------------------------------------------------------------------------------------------------------------------------
   3  | Add a closeup spear attack for the Spear Goblin                                   |  Done   |      4       |  4  |
 -------------------------------------------------------------------------------------------------------------------------
-  4  | Create a Shaman Goblin Enemy                                                      | Pendent |      5       |  8  |
+  4  | Create a Shaman Goblin Enemy                                                      |  Done   |      5       |  8  |
 -------------------------------------------------------------------------------------------------------------------------
   5  | Create a Death Animation for the Player                                           | Pendent |      4       |  4  |
 -------------------------------------------------------------------------------------------------------------------------
@@ -27,23 +27,13 @@ This table shows stuff to be done in the future (to expand the game or to fix bu
 -------------------------------------------------------------------------------------------------------------------------
   11 | Implement Effects. When Warrior steps on a cell with an effect, it is applied     |  Done   |      5       |  4  |
 -------------------------------------------------------------------------------------------------------------------------
-  12 | Implement BattleField Generator.                                                  |  Done   |      6       |  5  |
+  12 | Implement BattleField Generator.                                                  | Pendent |      6       |  7  |
 -------------------------------------------------------------------------------------------------------------------------
   13 | Assyncronous Loading of a GameScene.                                              |  Done   |      6       |  5  |
 -------------------------------------------------------------------------------------------------------------------------
-
-13 -> 
-GameSceneManager.Update()
-	GameSceneState == Loading:
-		Start Loading while you count till x seconds;
-		If when finished counting the scene is ready: GameSceneState = Running;
-		Else: Continue Loading and When finished: GameSceneState = Running;
-		LoadingScene.Update();
-		LoadingScene.Draw();
-	GameSceneState == Running:
-		GameScene.Update();
-		GameScene.Draw();
-	GameSceneState == Ended:
-		Prepare to Switch to CurrentGameScene.NextScene;
-		SaveGameSession();
-		GameSceneState = Loading;
+  14 | Dispose of previous GameScenes (make pertinent classes inherit from IDisposable)  |  Done   |      7       |  8  |
+-------------------------------------------------------------------------------------------------------------------------
+  15 | Draw elements based on their depth                                                | Pendent |      5       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
+  16 | Implement Taroks (Magic items usable in battle, that appear at random orders)     | Pendent |      5       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
