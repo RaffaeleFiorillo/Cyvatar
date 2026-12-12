@@ -31,7 +31,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
             if (AttackAnimation.CurrentFrame == AttackAnimation.FrameCount - 1 && !_hasAttacked)
             {
                 // Adds the Spear to the list of damagers in the Battle Field
-                BattleField.Damagers.Add(new Spear(enemy.Coo));
+                BattleField.Damagers.Add(new Spear(enemy.Coo, enemy.Y));
                 _hasAttacked = true;  // inform that the spear has been thrown
             }
 
@@ -46,7 +46,11 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
         private const float _damage = 30;
         protected const float _speed = 600;  // Speed of the spear in m/s
 
-        public Spear(Vector2 initialCoo) : base(initialCoo, _damage, _speed, OriginType.EnemyFire)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="wY">Warrior Y coordinate on the BattleField Cell Grid.</param>
+        public Spear(Vector2 initialCoo, int wY) : base(initialCoo, wY, _damage, _speed, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
             Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinSpear.png"), scale: 2.2f);

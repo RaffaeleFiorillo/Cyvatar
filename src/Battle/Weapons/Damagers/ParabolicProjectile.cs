@@ -56,21 +56,24 @@ namespace Cyvatar.src.Battle.Weapons
         /// <param name="speed">Vectorial Speed of the projectile.</param>
         /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
         /// <param name="origin">Informs if the damager is on the player or enemy side.</param>
-        protected ParabolicProjectile(Vector2 initialCoo, float damage, float speed, int wY, OriginType origin) : base(origin, damage)
+        protected ParabolicProjectile(Vector2 initialCoo, float damage, float speed, int wY, OriginType origin) : base(origin, damage, 4-wY)
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
-            Destination = GetRandomFieldDestination(wY);
+            SetRandomFieldDestination(wY);
+            
             // Speed = new Vector2(speed, GetInitialVerticalSpeed(initialCoo, Destination, speed));
             Speed = GetInitialVelocity(initialCoo, Destination, speed);
             // Debug.WriteLine($"Speed: {Speed} | Destination: {Destination}");
         }
 
+        public override int GetZ() { return DestinationY; }
 
-        private Vector2 GetRandomFieldDestination(int y)
+        private void SetRandomFieldDestination(int y)
         {
             DestinationX = Utils.Random.RandInt(5);
             DestinationY = y;
-            return FieldCell.GetCellCenterCoo(DestinationX, y);
+            
+            Destination = FieldCell.GetCellCenterCoo(DestinationX, y);
         }
 
         /// <summary>

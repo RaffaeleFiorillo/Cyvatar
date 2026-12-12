@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using Cyvatar.src.Battle.Animations;
 using System.IO;
 
 
@@ -67,19 +68,27 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
         private const float _speed = 1400;  // Speed of the spear in m/s
         private const float _damage = 80;
 
+        private bool _hasHit = false;
+        private ExplosionAnimation HitAnimation;
+
         public FireBomb(Vector2 initialCoo, int wY) : base(initialCoo, _damage, _speed, wY, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X - 20, initialCoo.Y + 50);
-            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "FireBomb.png"), scale: 0.5f);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "FireBomb/FireBomb.png"), scale: 0.5f);
         }
 
         public override Rectangle GetHitbox()
         {
-            if (State == ParabolicProjectileState.AtDestination)
+            if (State == ParabolicProjectileState.GoingDown)
                 return new Rectangle((int)Coo.X, (int)Coo.Y, 59, 30);
 
             return Rectangle.Empty;
+        }
 
+        public override void ApplyHitEffect()
+        {
+            if (!_hasHit) HitAnimation = new ExplosionAnimation(new Vector2(Coo.X-100, Coo.Y-30));
+            _hasHit = true;
         }
 
         protected override Texture2D GetImage()
@@ -89,6 +98,14 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
 
         public override void Update()
         {
+            if (_hasHit)
+            {
+                HitAnimation.Update();
+                Integrity = HitAnimation.HasEnded ? 0 : Integrity;
+
+                return;
+            }
+
             base.Update();
             if (State == ParabolicProjectileState.AtDestination)
             {
@@ -98,13 +115,22 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
             }
         }
 
+        public override void Draw()
+        {
+            if (_hasHit)
+                HitAnimation.Draw();
+            else
+                base.Draw();
+        }
+
         public override void Dispose()
         {
             Image?.Dispose();
+            HitAnimation?.Dispose();
         }
     }
 
-    public class FireBombCreationAnimation : Animation
+    internal class FireBombCreationAnimation : Animation
     {
         private class Particle
         {

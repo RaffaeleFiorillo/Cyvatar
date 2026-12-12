@@ -9,7 +9,13 @@ namespace Cyvatar.src.Battle.Weapons
     {
         protected Rectangle _hitBox;
 
-        public InvisibleDamager(OriginType origin, float damage, Vector2 referenceCoo) : base(origin, damage)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="damage">Damage dealt in case the projectile hits a warrior on the target cell.</param>
+        /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
+        /// <param name="origin">Informs if the damager is on the player or enemy side.</param>
+        public InvisibleDamager(OriginType origin, int wY, float damage, Vector2 referenceCoo) : base(origin, damage, 4-wY)
         {
             GenerateHitbox(referenceCoo);
         }

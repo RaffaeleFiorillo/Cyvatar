@@ -28,7 +28,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer
             if (AttackAnimation.CurrentFrame == AttackAnimation.FrameCount - 1 && !HasAttacked)
             {
                 // Adds the Spear to the list of damagers in the Battle Field
-                BattleField.Damagers.Add(new GoblinArrow(enemy.Coo));
+                BattleField.Damagers.Add(new GoblinArrow(enemy.Coo, enemy.Y));
                 HasAttacked = true;  // inform that the spear has been thrown
             }
 

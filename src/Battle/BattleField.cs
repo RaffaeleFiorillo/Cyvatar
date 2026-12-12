@@ -230,14 +230,17 @@ namespace Cyvatar.src.Battle
             foreach (var effect in FieldEffects) { effect.Draw(); }
             GraphicManager.Screen.Draw(_gridImage, _gridCoo, Color.White);
 
-            // Player
-            _player.Draw();
+            for(int y=0; y<5; y++)
+            {
+                
+                if (_player.Y == y) _player.Draw();
 
             // Drawing the Enemies
-            foreach (var enemy in Enemies) { enemy.Draw(); }
+                foreach (var enemy in Enemies.Where(e => e.Y == y)) { enemy.Draw(); }
 
             // Drawing the Damagers
-            foreach (var damager in Damagers) { damager.Draw(); }
+                foreach (var damager in Damagers.Where(d => d.Z == y)) { damager.Draw(); }
+            }
 
             // Front Base
             GraphicManager.Screen.Draw(_frontBase, new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height), Color.White);

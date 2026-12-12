@@ -39,7 +39,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode1()
         {
             ShootingCurrentCooldownTime = BoltBullet.CooldownTime;
-            BattleField.Damagers.Add(new BoltBullet(Coo, WeaponLevel));
+            BattleField.Damagers.Add(new BoltBullet(Coo, Y, WeaponLevel));
             AddEnergy(-BoltBullet.EnergyCost);
         }
 
@@ -47,7 +47,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode2()
         {
             ShootingCurrentCooldownTime = ElectronBullet.CooldownTime;
-            BattleField.Damagers.Add(new ElectronBullet(Coo, WeaponLevel));
+            BattleField.Damagers.Add(new ElectronBullet(Coo, Y, WeaponLevel));
             AddEnergy(-ElectronBullet.EnergyCost);
         }
 
@@ -55,7 +55,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode3()
         {
             ShootingCurrentCooldownTime = QuantumBullet.CooldownTime;
-            BattleField.Damagers.Add(new QuantumBullet(Coo, WeaponLevel));
+            BattleField.Damagers.Add(new QuantumBullet(Coo, Y, WeaponLevel));
             AddEnergy(-QuantumBullet.EnergyCost);
         }
 

@@ -39,7 +39,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
                 {
                     enemy.Coo = new Vector2(enemy.Coo.X - 20, enemy.Coo.Y);  // Make the Goblin go a little further when thrusting.
                     AttackAnimation.UpdateCoordinates(enemy.Coo);
-                    _spearHead = new GoblinThrustSpear(enemy.Coo);
+                    _spearHead = new GoblinThrustSpear(enemy.Coo, enemy.Y);
                     BattleField.Damagers.Add(_spearHead);
                     _hasAttacked = true;
                 }
@@ -84,7 +84,11 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
     {
         private const float _damage = 50;
 
-        public GoblinThrustSpear(Vector2 referenceCoo) : base(OriginType.EnemyFire, _damage, referenceCoo) { }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
+        public GoblinThrustSpear(Vector2 referenceCoo, int wY) : base(OriginType.EnemyFire, wY, _damage, referenceCoo) { }
 
         protected override void GenerateHitbox(Vector2 referenceCoo)
         {

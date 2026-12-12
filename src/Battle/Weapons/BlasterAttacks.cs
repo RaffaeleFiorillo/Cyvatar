@@ -17,7 +17,7 @@ namespace Cyvatar.src.Battle.Weapons
         public float CurrentFrame { get; set; } = 0;
         protected static readonly List<Texture2D> Frames;
 
-        protected BlasterBullet(Vector2 playerCoo, int blasterLevel, float damage) : base(OriginType.FriendlyFire, damage)
+        protected BlasterBullet(Vector2 playerCoo, int blasterLevel, float damage, int pY) : base(OriginType.FriendlyFire, damage, 4-pY)
         {
             Coo = new Vector2(playerCoo.X+180 + 30*blasterLevel, playerCoo.Y + 85);
         }
@@ -60,7 +60,11 @@ namespace Cyvatar.src.Battle.Weapons
         /// </summary>
         private static Sound sound = new Sound(Path.Combine("Weapons", "BoltSound.wav"));
 
-        public BoltBullet(Vector2 playerCoo, int blasterLevel) : base(playerCoo, blasterLevel, _damage) { sound.Play(); }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
+        public BoltBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(playerCoo, blasterLevel, _damage, pY) { sound.Play(); }
 
         public override void Update()
         {
@@ -92,7 +96,11 @@ namespace Cyvatar.src.Battle.Weapons
         /// </summary>
         private static Sound sound = new Sound(Path.Combine("Weapons", "ElectronSound.wav"));
 
-        public ElectronBullet(Vector2 playerCoo, int blasterLevel) : base(playerCoo, blasterLevel, _damage) 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
+        public ElectronBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(playerCoo, blasterLevel, _damage, pY) 
         {
             sound.Stop();
             sound.Play(); 
@@ -134,7 +142,11 @@ namespace Cyvatar.src.Battle.Weapons
         /// </summary>
         private static Sound sound = new Sound(Path.Combine("Weapons", "QuantumSound.wav"));
 
-        public QuantumBullet(Vector2 playerCoo, int blasterLevel) : base(playerCoo, blasterLevel, _damage)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
+        public QuantumBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(playerCoo, blasterLevel, _damage, pY)
         {
             DealsContinuousDamage = true;
             sound.Play();

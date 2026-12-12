@@ -12,7 +12,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer
         protected const float _speed = 900;  // Speed of the spear in m/s
         private const float _damage = 5;
 
-        public GoblinArrow(Vector2 initialCoo) : base(initialCoo, _damage, _speed, OriginType.EnemyFire)
+        public GoblinArrow(Vector2 initialCoo, int wY) : base(initialCoo, wY, _damage, _speed, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
             Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinArrow.png"), scale: 2.2f);

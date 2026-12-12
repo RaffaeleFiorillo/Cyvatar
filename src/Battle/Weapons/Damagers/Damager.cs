@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Diagnostics;
 using System.IO;
 
 
@@ -29,8 +30,15 @@ namespace Cyvatar.src.Battle.Weapons
     {
         #region Properties
 
-        // Position in pixels
+        /// <summary>
+        /// Position in (pixelsX, pixelsY).
+        /// </summary>
         public Vector2 Coo;
+
+        /// <summary>
+        /// The depth of the Damager. Allows to know the order to display the Damager on the Field.
+        /// </summary>
+        public int Z;
 
         /// <summary>
         /// Base folder where the Damagers' images can be found.
@@ -79,7 +87,7 @@ namespace Cyvatar.src.Battle.Weapons
 
         #endregion Properties
 
-        protected Damager(OriginType type, float damage) { Type = type; Damage = damage; }
+        protected Damager(OriginType type, float damage, int z) { Type = type; Damage = damage; Z = z; }
 
         #region Methods
 
