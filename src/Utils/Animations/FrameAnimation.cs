@@ -11,7 +11,7 @@ namespace Cyvatar.src.Utils.Animations
     {
         protected List<Texture2D> _frames = new();
         public int CurrentFrame { get => (int)_currentFrame; }
-        protected float _currentFrame;
+        protected float _currentFrame { get; set; }
         protected readonly float _frameSpeed;
         public readonly int FrameCount;
         protected readonly string _framesPath;

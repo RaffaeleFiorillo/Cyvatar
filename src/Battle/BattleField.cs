@@ -78,9 +78,14 @@ namespace Cyvatar.src.Battle
 
             // Field.PrintGrid();
 
-            AddToBattleField(new SpearGoblin());
+            // AddToBattleField(new SpearGoblin());
             AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ArcherGoblin());
+            AddToBattleField(new ShamanGoblin());
+            AddToBattleField(new ShamanGoblin());
+            AddToBattleField(new ShamanGoblin());
+            AddToBattleField(new ShamanGoblin());
+            AddToBattleField(new ShamanGoblin());
             AddToBattleField(new ShamanGoblin());
 
             // AddToBattleField(new LavaFloorEffect(0, 0));
@@ -141,6 +146,7 @@ namespace Cyvatar.src.Battle
         /// </summary>
         public static void AddToBattleField(FieldCellEffect effect)
         {
+            Grid[effect.X][effect.Y].Effect?.Dispose();  // Remove Eventual Effect that was on Cell
             FieldEffects.Add(effect);
             Grid[effect.X][effect.Y].Effect = effect; // Add effect to grid (specific cell)
         }
@@ -163,6 +169,7 @@ namespace Cyvatar.src.Battle
         public static void RemoveFromCell(FieldCellEffect effect)
         {
             Grid[effect.X][effect.Y].Effect = null;
+            effect.Dispose();
         }
 
         #endregion Effects
@@ -235,10 +242,10 @@ namespace Cyvatar.src.Battle
                 
                 if (_player.Y == y) _player.Draw();
 
-            // Drawing the Enemies
+                // Drawing the Enemies
                 foreach (var enemy in Enemies.Where(e => e.Y == y)) { enemy.Draw(); }
 
-            // Drawing the Damagers
+                // Drawing the Damagers
                 foreach (var damager in Damagers.Where(d => d.Z == y)) { damager.Draw(); }
             }
 
