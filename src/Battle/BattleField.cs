@@ -184,7 +184,7 @@ namespace Cyvatar.src.Battle
                 // Collision Logic for Enemy-Damager
                 foreach (var enemy in Enemies.Where(e => !e.IsDead))
                 {
-                    if (enemy.CollidesWith(damager.GetHitbox()))
+                    if (enemy.Y == damager.Z && enemy.CollidesWith(damager.GetHitbox()))
                     {
                         enemy.TakeDamageFrom(damager);
                         damager.ApplyHitEffect();
@@ -199,7 +199,7 @@ namespace Cyvatar.src.Battle
                 damager.Update();
 
                 // Collision Logic for Enemy-Damager
-                if (_player.CollidesWith(damager.GetHitbox()))
+                if (_player.Y == damager.Z && _player.CollidesWith(damager.GetHitbox()))
                 {
                     _player.TakeDamageFrom(damager);
                     damager.ApplyHitEffect();
@@ -218,7 +218,7 @@ namespace Cyvatar.src.Battle
 
             // Remove all "dead" Damagers, Enemies and Effects
             Damagers = Damagers.Where(d => !d.ToBeDeleted).ToList();
-            FieldEffects = FieldEffects.Where(e => !e.ToBeDeleted).ToList();
+            FieldEffects = FieldEffects.Where(e => !e.HasEnded).ToList();
             Enemies = Enemies.Where(e => !e.IsDead).ToList();
         }
 
