@@ -2,14 +2,8 @@
 using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Battle.Warriors;
 using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-using System.Diagnostics;
+using Microsoft.Xna.Framework;
+
 
 namespace Cyvatar.src.Battle.Effects
 {
@@ -85,7 +79,7 @@ namespace Cyvatar.src.Battle.Effects
         {
             X = x;
             Y = y;
-            Coo = new Vector2(20+x*189, y*-143+872);
+            Coo = FieldCell.GetCellCoo(X, Y);
             ActivationFrame = activationFrame;
             LifeTime = lifeTime;
         }

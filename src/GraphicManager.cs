@@ -32,7 +32,7 @@ namespace Cyvatar.src
         }
         private static Texture2D _pixel;
 
-        private static Texture2D ResizeTexture(Texture2D original, Vector2 newSize)
+        public static Texture2D ResizeTexture(Texture2D original, Vector2 newSize)
         {
             int width = (int)newSize.X;
             int height = (int)newSize.Y;
@@ -64,6 +64,12 @@ namespace Cyvatar.src
             return resized;
         }
 
+        public static Texture2D ResizeTexture(Texture2D original, float scale)
+        {
+            Vector2 newSize = new Vector2((original.Width * scale), (original.Height * scale));
+            return ResizeTexture(original, newSize);
+        }
+
         /// <summary>
         /// Called by Scenes to load images.
         /// </summary>
@@ -78,10 +84,7 @@ namespace Cyvatar.src
             if (size != null)
                 return ResizeTexture(image, size.Value);
             else if (scale != 1.0f)
-            {
-                Vector2 newSize = new Vector2((image.Width * scale), (image.Height * scale));
-                return ResizeTexture(image, newSize);
-            }
+                return ResizeTexture(image, scale);
 
             return image;
         }

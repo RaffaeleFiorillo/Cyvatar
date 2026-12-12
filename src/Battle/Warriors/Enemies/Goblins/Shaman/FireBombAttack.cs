@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using Cyvatar.src.Battle.Animations;
 using System.IO;
+using System.Reflection.Metadata.Ecma335;
 
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
@@ -74,7 +75,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
         public FireBomb(Vector2 initialCoo, int wY) : base(initialCoo, _damage, _speed, wY, OriginType.EnemyFire)
         {
             Coo = new Vector2(initialCoo.X - 20, initialCoo.Y + 50);
-            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "FireBomb/FireBomb.png"), scale: 0.5f);
+            Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "FireBomb" ,"FireBomb.png"), scale: 0.5f);
         }
 
         public override Rectangle GetHitbox()
@@ -101,7 +102,11 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
             if (_hasHit)
             {
                 HitAnimation.Update();
-                Integrity = HitAnimation.HasEnded ? 0 : Integrity;
+                if (HitAnimation.HasEnded)
+                {
+                    Integrity = 0;
+                    BattleField.SetDangerZone(DestinationX, DestinationY, false);
+                }
 
                 return;
             }
@@ -113,6 +118,8 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
                 LavaFloorEffect lavaEffect = new LavaFloorEffect(DestinationX, DestinationY);
                 BattleField.AddToBattleField(lavaEffect);
             }
+
+            if (Integrity == 0) BattleField.SetDangerZone(DestinationX, DestinationY, false);
         }
 
         public override void Draw()
@@ -120,7 +127,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
             if (_hasHit)
                 HitAnimation.Draw();
             else
-                base.Draw();
+                base.Draw();      
         }
 
         public override void Dispose()

@@ -45,7 +45,7 @@ namespace Cyvatar.src.Battle
                 for (int y = 0; y < RowCount; y++)
                 {
                     var cellSide = x < (int)ColumnCount / 2 ? FieldSide.Player : FieldSide.Enemy;
-                    column.Add(new FieldCell(cellSide));
+                    column.Add(new FieldCell(x, y, cellSide));
                 }
                     
                 Grid.Add(column);
@@ -174,6 +174,11 @@ namespace Cyvatar.src.Battle
 
         #endregion Effects
 
+        public static void SetDangerZone(int x, int y, bool isDanger)
+        {
+            Grid[x][y].IsDangerZone = isDanger;
+        }
+
         public void Update(List<string> pressedButtons)
         {
             // Player actions
@@ -235,6 +240,7 @@ namespace Cyvatar.src.Battle
             GraphicManager.Screen.Draw(_background, Vector2.Zero, Color.White);
             
             foreach (var effect in FieldEffects) { effect.Draw(); }
+            foreach (var cell in Grid.SelectMany(cl => cl).Where(c => c.IsDangerZone)) { cell.DisplayDangerZone(); }
             GraphicManager.Screen.Draw(_gridImage, _gridCoo, Color.White);
 
             for(int y=0; y<5; y++)
@@ -287,6 +293,15 @@ namespace Cyvatar.src.Battle
     public class FieldCell
     {
         /// <summary>
+        /// Image displayed on top of a cell to inform of a DangerZone.
+        /// </summary>
+        public static Texture2D DangerZoneImage = GraphicManager.LoadImage(Path.Combine("Battle", "Effects", "DangerZone.png"));
+
+        public int X;
+        public int Y;
+        public Vector2 Coo;
+
+        /// <summary>
         /// Informs which kind of warriors can step on it when unoccupied.
         /// </summary>
         public FieldSide Side;
@@ -302,13 +317,20 @@ namespace Cyvatar.src.Battle
         public FieldCellEffect Effect;
 
         /// <summary>
+        /// There is an imminent danger coming to this cell.
+        /// </summary>
+        public bool IsDangerZone;
+
+        /// <summary>
         /// This Flag informs if a Warrior can move on this Cell (true) or not (false).
         /// </summary>
         public bool IsUnoccupied { get => warrior != null; }
 
-        public FieldCell(FieldSide side)
+        public FieldCell(int x, int y, FieldSide side)
         {
+            X = x; Y = y;
             Side = side;
+            Coo = GetCellCoo(X, Y);
         }
 
         /// <summary>
@@ -323,6 +345,16 @@ namespace Cyvatar.src.Battle
             int topLeftCornerY = 870 - y*145;
 
             return new Vector2(topLeftCornerX + 89, topLeftCornerY + 65);
+        }
+
+        public static Vector2 GetCellCoo(int x, int y)
+        {
+            return new Vector2(20 + x * 189, y * -143 + 872);
+        }
+
+        public void DisplayDangerZone()
+        {
+            GraphicManager.Screen.Draw(DangerZoneImage, Coo, Color.White * 0.5f);
         }
     }
 }

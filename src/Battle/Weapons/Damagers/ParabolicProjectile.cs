@@ -60,13 +60,14 @@ namespace Cyvatar.src.Battle.Weapons
         {
             Coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
             SetRandomFieldDestination(wY);
-            
+
+            // ATTENTION!!! Remember to Set the Danger Zone to False when the projectile no longer exists.
+            BattleField.SetDangerZone(DestinationX, DestinationY, true);
+
             // Speed = new Vector2(speed, GetInitialVerticalSpeed(initialCoo, Destination, speed));
             Speed = GetInitialVelocity(initialCoo, Destination, speed);
             // Debug.WriteLine($"Speed: {Speed} | Destination: {Destination}");
         }
-
-        public override int GetZ() { return DestinationY; }
 
         private void SetRandomFieldDestination(int y)
         {
@@ -137,7 +138,6 @@ namespace Cyvatar.src.Battle.Weapons
         public override void Draw()
         {
             GraphicManager.Screen.Draw(GetImage(), Coo, Color.White);
-            GraphicManager.DrawCircle(Destination, 5, Color.Red);
         }
     }
 }
