@@ -1,8 +1,8 @@
-﻿using Cyvatar.src.Battle.Weapons;
-using Cyvatar.src.Utils.Animations;
+﻿using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.IO;
 using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman;
+using Cyvatar.src.Battle.Attacks;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -89,6 +89,7 @@ namespace Cyvatar.src.Battle.Warriors
         public ShamanGoblinMoveSet(Enemy moveSetOwner, float imageScale) : base(moveSetOwner)
         {
             MoveSet.Add(new FireBombAttack(moveSetOwner.Coo, imageScale));
+            MoveSet.Add(new MagicShieldAttack(moveSetOwner.Coo, imageScale));
         }
     }
 }

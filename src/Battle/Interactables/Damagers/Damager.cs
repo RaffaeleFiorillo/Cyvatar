@@ -6,74 +6,16 @@ using System.Diagnostics;
 using System.IO;
 
 
-namespace Cyvatar.src.Battle.Weapons
+namespace Cyvatar.src.Battle.Interactables.Damagers
 {
-    /// <summary>
-    /// Informs to which side of the Warriors the Damager serves its purpose.
-    /// </summary>
-    public enum OriginType
-    {
-        /// <summary>
-        /// When a Damager was originated by the player or has been converted to be on the player's side.
-        /// This means that this type of Damager only affects an Enemy.
-        /// </summary>
-        FriendlyFire,
-
-        /// <summary>
-        /// When a Damager was originated by an Enemy or has been converted to the enemy's side.
-        /// This means that this type of Damager only affects an player.
-        /// </summary>
-        EnemyFire
-    }
-
-    public abstract class Damager : IDisposable
+    public abstract class Damager : Interactable
     {
         #region Properties
 
         /// <summary>
-        /// Position in (pixelsX, pixelsY).
-        /// </summary>
-        public Vector2 Coo;
-
-        /// <summary>
-        /// The depth of the Damager. Allows to know the order to display the Damager on the Field.
-        /// </summary>
-        public int Z;
-
-        /// <summary>
-        /// Base folder where the Damagers' images can be found.
+        /// Base folder where the Interactable' images can be found.
         /// </summary>
         protected readonly string _baseImagePath = Path.Combine("Battle", "Weapons");
-
-        /// <summary>
-        /// Defines if the Damager damages the Player (EnemyFire) or an Enemy (FriendlyFire).
-        /// </summary>
-        public OriginType Type;
-
-        /// <summary>
-        /// When Integrity reaches 0, it means the Damager has been destroyed.
-        /// </summary>
-        protected float Integrity=1; 
-
-        /// <summary>
-        /// If this Flag is set to true, the Damager should be eliminated from the BattleField.Damagers list.
-        /// In other words when ToBeDeleted = True it ceases to exist.
-        /// </summary>
-        public bool ToBeDeleted {
-            get
-            {
-                if (Coo.X > GameSceneManager.ScreenWidth || Coo.X < -100)
-                    return true;
-
-                if (Coo.Y > GameSceneManager.ScreenHeight)
-                    return true;
-
-                if (Integrity <= 0)
-                    return true;
-
-                return false;
-            }
-        }
 
         /// <summary>
         /// Defines if the damager deals a continuous amount of damage instead of a one-hit damage.
@@ -109,12 +51,6 @@ namespace Cyvatar.src.Battle.Weapons
         /// Ex: Animations, Sound Effects, ToBeDeleted, ...
         /// </summary>
         public virtual void ApplyHitEffect() { Integrity -= 1; }
-
-        public abstract void Update();
-
-        public abstract void Draw();
-
-        public abstract void Dispose();
 
         #endregion Methods
     }

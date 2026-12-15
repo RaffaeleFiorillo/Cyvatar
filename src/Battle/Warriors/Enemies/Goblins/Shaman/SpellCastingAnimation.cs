@@ -5,6 +5,9 @@ using System.IO;
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
 {
+    /// <summary>
+    /// Animation where the Goblin performs the act of casting a Spell.
+    /// </summary>
     public class SpellCastingAnimation : BoomerangAnimation
     {
         public SpellCastingAnimation(Vector2 goblinPosition, float imageScale) : base(

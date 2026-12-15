@@ -8,12 +8,17 @@ using System.IO;
 using System.Diagnostics;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;
+using Cyvatar.src.Battle.Interactables.Damagers;
+using Cyvatar.src.Battle.Interactables;
+using System.Net;
+
 
 namespace Cyvatar.src.Battle.Weapons
 {
     public abstract class BlasterBullet: Damager
     {
         // Current animation frame
+        public new Vector2 Coo;
         public float CurrentFrame { get; set; } = 0;
         protected static readonly List<Texture2D> Frames;
 

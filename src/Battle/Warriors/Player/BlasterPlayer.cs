@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Battle.Weapons;
+using Cyvatar.src.Battle.Interactables.Damagers;
 
 namespace Cyvatar.src.Battle.Warriors.Player
 {

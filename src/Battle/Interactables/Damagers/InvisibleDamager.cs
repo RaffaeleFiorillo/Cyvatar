@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 
-namespace Cyvatar.src.Battle.Weapons
+namespace Cyvatar.src.Battle.Interactables.Damagers
 {
     public abstract class InvisibleDamager : Damager
     {

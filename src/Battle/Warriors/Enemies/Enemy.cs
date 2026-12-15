@@ -1,4 +1,5 @@
-﻿using Cyvatar.src.Battle.Weapons;
+﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Animations;

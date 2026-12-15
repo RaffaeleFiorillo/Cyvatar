@@ -1,7 +1,8 @@
 ﻿using Cyvatar.src.Battle.Effects;
+using Cyvatar.src.Battle.Interactables.Damagers;
+using Cyvatar.src.Battle.Interactables;
 using Cyvatar.src.Battle.Warriors;
 using Cyvatar.src.Battle.Warriors.Player;
-using Cyvatar.src.Battle.Weapons;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;

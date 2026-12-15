@@ -1,9 +1,9 @@
-﻿using Cyvatar.src.Battle.Weapons;
-using Cyvatar.src.Utils.Animations;
+﻿using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.IO;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer;
+using Cyvatar.src.Battle.Attacks;
 
 namespace Cyvatar.src.Battle.Warriors
 {

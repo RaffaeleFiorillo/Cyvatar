@@ -3,9 +3,9 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Linq;
 using Cyvatar.src.GameScenes;
-using Cyvatar.src.Battle.Weapons;
 using Cyvatar.src.Utils;
 using System;
+using Cyvatar.src.Battle.Interactables.Damagers;
 
 
 namespace Cyvatar.src.Battle.Warriors

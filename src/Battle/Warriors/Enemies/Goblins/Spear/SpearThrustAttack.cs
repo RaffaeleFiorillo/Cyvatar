@@ -1,7 +1,9 @@
-﻿using Cyvatar.src.Battle.Weapons;
+﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.IO;
+using Cyvatar.src.Battle.Interactables;
 
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
