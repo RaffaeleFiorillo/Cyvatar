@@ -52,7 +52,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
         /// 
         /// </summary>
         /// <param name="wY">Warrior Y coordinate on the BattleField Cell Grid.</param>
-        public Spear(Vector2 initialCoo, int wY) : base(new Vector2(initialCoo.X, initialCoo.Y + 50), wY, _damage, _speed, OriginType.EnemyFire)
+        public Spear(Vector2 initialCoo, int wY) : base(initialCoo, wY, _damage, _speed, OriginType.EnemyFire)
         {
             Image = GraphicManager.LoadImage(Path.Combine(_baseImagePath, "GoblinSpear.png"), scale: 2.2f);
         }

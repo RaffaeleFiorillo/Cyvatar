@@ -16,7 +16,7 @@ namespace Cyvatar.src.Battle.Interactables
         /// <summary>
         /// Position in (pixelsX, pixelsY).
         /// </summary>
-        public Vector2 Coo { get => Movement.Coo; }
+        public Vector2 Coo { get => Movement?.Coo ?? Vector2.Zero; }
 
         /// <summary>
         /// The depth of the Damager. Allows to know the order to display the Damager on the Field.

@@ -79,7 +79,7 @@ namespace Cyvatar.src.Battle
 
             // Field.PrintGrid();
 
-            // AddToBattleField(new SpearGoblin());
+            AddToBattleField(new SpearGoblin());
             AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ShamanGoblin());
