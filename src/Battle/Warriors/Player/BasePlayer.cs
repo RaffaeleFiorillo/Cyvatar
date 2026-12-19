@@ -41,7 +41,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
         protected float MovementEnergyCost = 10f;
         protected float MovementCurrentCooldown = 0f;
-        protected float MovementTotalCooldown = 1.0f;
+        protected float MovementTotalCooldown = 0.5f;
 
         #endregion Movement
 
@@ -101,7 +101,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
             auraCharge?.UpdateCoordinates(Coo);
             forceField?.UpdateCoordinates(Coo);
 
-            HitValues.RemoveAll(hv => true);
+            HitValues.Clear();
             HitBox = new Rectangle((int)Coo.X, (int)Coo.Y + 100, 160, 120);
         }
 
@@ -249,7 +249,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             // GraphicManager.DrawRectangle(HitBox, Color.Blue);
             if (Images.ContainsKey(State))
-                GraphicManager.Screen.Draw(Images[State], Coo, Color.White);
+                GraphicManager.Draw(Images[State], Coo, Color.White);
 
             if (State == PlayerState.Charge)
                 auraCharge.Draw();

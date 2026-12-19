@@ -8,9 +8,8 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         protected Vector2 Destination;
         protected int DestinationX;
         protected int DestinationY;
-        protected Vector2 Speed;
 
-        public TargetDamager(OriginType type, float damage, int wY, int z) : base(type, damage, z) { SetRandomFieldDestination(wY); }
+        public TargetDamager(OriginType type, float damage, int wY) : base(type, damage, wY) { SetRandomFieldDestination(wY); }
 
         protected virtual void SetRandomFieldDestination(int y)
         {

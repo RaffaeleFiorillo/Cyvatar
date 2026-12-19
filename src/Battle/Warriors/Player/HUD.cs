@@ -112,7 +112,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
             _manaFrame = MathHelper.Clamp(_manaFrame, 0, 17);
         }
 
-        public void Draw(SpriteBatch screen)
+        public void Draw()
         {
             // Draw bars first (behind the HUD frame)
             GraphicManager.DrawRectangle(_auxBackgroundRect, Color.Black);
@@ -120,20 +120,20 @@ namespace Cyvatar.src.Battle.Warriors.Player
             GraphicManager.DrawRectangle(_energyRect, _energyColor);
 
             // Main HUD frame
-            screen.Draw(_playerHudImage, _statsImageCoo, Color.White);
+            GraphicManager.Draw(_playerHudImage, _statsImageCoo, Color.White);
 
             GraphicManager.DrawCenteredText(((int)_player.Hp).ToString(), BattleScene.HpFont, HpTextRectanlge, Color.White);
             // GraphicManager.DrawRectangle(HpTextRectanlge, Color.Red);
 
             // Current attack mode icon
-            screen.Draw(_attackModeImages[_player.CurrentAttackMode], _attackModeIconCoo, Color.White);
+            GraphicManager.Draw(_attackModeImages[_player.CurrentAttackMode], _attackModeIconCoo, Color.White);
 
 
             // Mana bar (frame based)
-            screen.Draw(_manaBarImages[_manaFrame], _manaBarrImageCoo, Color.White);
+            GraphicManager.Draw(_manaBarImages[_manaFrame], _manaBarrImageCoo, Color.White);
 
             // Taroks HUD
-            screen.Draw(_taroksHudImage, _taroksHudImageCoo, Color.White);
+            GraphicManager.Draw(_taroksHudImage, _taroksHudImageCoo, Color.White);
         }
 
         public void Dispose()

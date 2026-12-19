@@ -16,7 +16,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
         public FireBombAttack(Vector2 goblinCoo, float imageScale) : base(new FireBombSpellAnimation(goblinCoo, imageScale))
         {}
 
-        protected override Damager CreateMagicDamager(Enemy enemy) 
+        protected override Interactable CreateMagicInteractable(Enemy enemy) 
         { 
             return new FireBomb(_Animation.SpellCoo, enemy.Y);
         }

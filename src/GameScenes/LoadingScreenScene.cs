@@ -68,7 +68,7 @@ namespace Cyvatar.src.GameScenes
 
         public override void Draw()
         {
-            GraphicManager.Screen.Draw(_image, _imageCoo, Color.White);
+            GraphicManager.Draw(_image, _imageCoo, Color.White);
             GraphicManager.DrawRectangle(_loadingBarFillRect, Color.Purple);
             GraphicManager.DrawEmptyRectangle(_loadingBarBorderRect, 5, Color.White);  
         }

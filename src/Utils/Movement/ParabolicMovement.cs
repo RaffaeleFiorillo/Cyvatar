@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace Cyvatar.src.Utils.Movement
 {
-    public class ParabolicMovementManager : MovementManager
+    public class ParabolicMovement : MovementManager
     {
-        public ParabolicMovementManager(Vector2 coo, Vector2 destination, float vectorialSpeed) : base(coo, GetInitialVelocity(coo, destination, vectorialSpeed))
+        public ParabolicMovement(Vector2 coo, Vector2 destination, float vectorialSpeed) : base(coo, GetInitialVelocity(coo, destination, vectorialSpeed))
         {
         }
 

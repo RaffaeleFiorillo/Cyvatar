@@ -1,4 +1,6 @@
 ﻿using Cyvatar.src.Battle.Animations;
+using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Interactables.Buffs;
 using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Battle.Warriors;
 using Microsoft.Xna.Framework;
@@ -18,9 +20,9 @@ namespace Cyvatar.src.Battle.Attacks
         }
 
         /// <summary>
-        /// Create an instance of a Damager associated to the specific SpellAttack.
+        /// Create an instance of an Interactable associated to the specific SpellAttack.
         /// </summary>
-        protected abstract Damager CreateMagicDamager(Enemy enemy);
+        protected abstract Interactable CreateMagicInteractable(Enemy enemy);
 
         public override void UpdateCoordinates(Vector2 coo)
         {
@@ -41,8 +43,14 @@ namespace Cyvatar.src.Battle.Attacks
             // If the animation is in Launching State, if the spear hasn't been thrown yet, it throws it
             if (_Animation.State == SpellAnimationState.Launching && !_hasAttacked)
             {
-                // Adds the FireBomb to the list of damagers in the Battle Field
-                BattleField.Damagers.Add(CreateMagicDamager(enemy));
+                var interactable = CreateMagicInteractable(enemy);
+
+                if (interactable is Damager)
+                    // Adds the FireBomb to the list of damagers in the Battle Field
+                    BattleField.Damagers.Add((Damager)interactable);
+                else if (interactable is Buff)
+                    // Adds the FireBomb to the list of damagers in the Battle Field
+                    BattleField.Buffs.Add((Buff)interactable);
                 _hasAttacked = true;  // inform that the spear has been thrown
             }
 

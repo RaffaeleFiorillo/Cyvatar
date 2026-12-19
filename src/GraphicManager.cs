@@ -32,6 +32,27 @@ namespace Cyvatar.src
         }
         private static Texture2D _pixel;
 
+        /// <summary>
+        /// Display an image on the Screen.
+        /// </summary>
+        /// <param name="image">The image to be displayed.</param>
+        /// <param name="coo">The coordinates where the top-left corner of the image will be displayed (pixel, pixel)</param>
+        public static void Draw(Texture2D image, Vector2 coo)
+        {
+            Screen.Draw(image, coo, Color.White);
+        }
+
+        /// <summary>
+        /// Display an image on the Screen.
+        /// </summary>
+        /// <param name="image">The image to be displayed.</param>
+        /// <param name="coo">The coordinates where the top-left corner of the image will be displayed (pixel, pixel)</param>
+        /// <param name="color">The custom color mask.</param>
+        public static void Draw(Texture2D image, Vector2 coo, Color color)
+        {
+            Screen.Draw(image, coo, color);
+        }
+
         public static Texture2D ResizeTexture(Texture2D original, Vector2 newSize)
         {
             int width = (int)newSize.X;
@@ -190,7 +211,7 @@ namespace Cyvatar.src
         /// </summary>
         /// <param name="radius"></param>
         /// <returns></returns>
-        private static Texture2D CreateCircleTexture(int radius)
+        public static Texture2D CreateCircleTexture(int radius)
         {
             int diameter = radius * 2;
             Texture2D texture = new Texture2D(GameGraphicsDevice, diameter, diameter);

@@ -1,14 +1,11 @@
 ﻿using Cyvatar.src.Battle.Attacks;
 using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Movement;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace Cyvatar.src.Battle.Warriors
@@ -74,14 +71,21 @@ namespace Cyvatar.src.Battle.Warriors
         new public bool IsDead { get => State == EnemyState.Dead && DeathAnimation.HasEnded; }
         protected SimpleAnimation DeathAnimation;
 
-        protected float XMovingProbability = 0.025f;
-        protected float YMovingProbability = 0.035f;
-        protected float MovingCooldownTime;
-        protected float MaxMovingCooldownTime = 1f;
+        protected NPCMovement Movement;
+        protected float MovingCooldownTime { get => Movement.MovingCooldownTime; set { Movement.MovingCooldownTime = value; } }
 
         #endregion Properties
 
         protected Enemy(int x, int y, float hp) : base(x, y, hp, FieldSide.Enemy){}
+
+
+        public override void UpdateAfterMovement()
+        {
+            MoveSet?.UpdateCoordinates(Coo);
+            DeathAnimation?.UpdateCoordinates(Coo);
+            HitValues.Clear();
+            UpdateHpBarPosition();
+        }
 
         /// <summary>
         /// Updates the position of the Enemy's Hp Bar. Must be called at the end of every UpdateAfterMovement() method. 
@@ -93,34 +97,7 @@ namespace Cyvatar.src.Battle.Warriors
         /// Moving logic of the enemy
         /// </summary>
         /// <returns>true if the player has moved; false: if the player stayed in the same position</returns>
-        protected abstract void Move();
-
-        protected void RandomCroxMovement()
-        {
-            if (MovingCooldownTime > 0)
-                return;
-
-            if (Utils.Random.RandDouble() < YMovingProbability)
-            {
-                int newY = Utils.Random.RandDouble() > 0.5f ? Y-1 : Y+1;
-                if (newY != Y && BattleField.IsAllowedOnCell(this, X, newY))
-                {
-                    Y = newY;
-                    MovingCooldownTime = MaxMovingCooldownTime;
-                    return;
-                }
-            }
-
-            if (Utils.Random.RandDouble() < XMovingProbability)
-            {
-                int newX = Utils.Random.RandDouble() > 0.5f ? X-1 : X+1;
-                if (newX != X && BattleField.IsAllowedOnCell(this, newX, Y))
-                {
-                    X = newX;
-                    MovingCooldownTime = MaxMovingCooldownTime;
-                }
-            }
-        }
+        protected virtual void Move() { Movement.Update(); }
 
         public override void AddHp(float value)
         {
@@ -170,8 +147,8 @@ namespace Cyvatar.src.Battle.Warriors
                     break;
 
                 default:
-                    // When not attacking, the Goblin can move at random
-                    Move();
+                    // When not attacking, the Enemy can move at random
+                    if (!MovementIsFrozen) Move();
                     // When not attacking, the attacking cooldown progresses
                     AttackingCooldownTime -= GameScene.dt;
                     if (AttackingCooldownTime <= 0 && Utils.Random.RandDouble() <= AttackingProbability)
@@ -185,7 +162,7 @@ namespace Cyvatar.src.Battle.Warriors
         public override void Draw()
         {
             GraphicManager.DrawRectangle(HpRectangle, HpColor);
-            GraphicManager.Screen.Draw(HpBarrBorder, HpBorderCoo, Color.White);
+            GraphicManager.Draw(HpBarrBorder, HpBorderCoo, Color.White);
 
             switch (State)
             {
@@ -199,10 +176,11 @@ namespace Cyvatar.src.Battle.Warriors
                     break;
 
                 default:
-                    GraphicManager.Screen.Draw(IdleImage, Coo, Color.White);
+                    GraphicManager.Draw(IdleImage, Coo, Color.White);
                     break;
             }
 
+            // GraphicManager.DrawRectangle(HitBox, Color.Red*0.25f);
             foreach (var hitValue in HitValues) hitValue.Draw();
         }
 

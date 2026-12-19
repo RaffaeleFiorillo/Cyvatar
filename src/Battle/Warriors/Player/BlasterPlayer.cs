@@ -1,13 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Cyvatar.src.GameScenes;
-using Cyvatar.src.Battle.Weapons;
 using Cyvatar.src.Battle.Interactables.Damagers;
+using Cyvatar.src.Battle.Weapons.Blaster;
+
 
 namespace Cyvatar.src.Battle.Warriors.Player
 {

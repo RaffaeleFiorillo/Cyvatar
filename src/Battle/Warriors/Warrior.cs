@@ -1,9 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Linq;
-using Cyvatar.src.GameScenes;
-using Cyvatar.src.Utils;
 using System;
 using Cyvatar.src.Battle.Interactables.Damagers;
 
@@ -20,10 +17,16 @@ namespace Cyvatar.src.Battle.Warriors
         public FieldSide Side;
 
         /// <summary>
-        /// Flag that indicates if the player should be removed from the BattleField.
+        /// Flag that indicates if the Warrior should be removed from the BattleField.
         /// It occurs when: Hp <= 0 AND DeathAnimation.HasEnded == true.
         /// </summary>
         public bool IsDead = false;
+
+        /// <summary>
+        /// Flag that indicates if the Warrior movement is active. 
+        /// true: Warrior unable to move; false: Warrior is able to move;
+        /// </summary>
+        public bool MovementIsFrozen = false;
 
         public float Hp;
 
@@ -33,6 +36,10 @@ namespace Cyvatar.src.Battle.Warriors
         /// </summary>
         public List<HitValue> HitValues = new List<HitValue>();
 
+        /// <summary>
+        /// X coordinate of the FieldCell where the Warrior is standing.
+        /// X increases Left -> Right on a range of [0; 9]
+        /// </summary>
         public int X 
         {
             get => _X; 
@@ -45,6 +52,10 @@ namespace Cyvatar.src.Battle.Warriors
         }
         private int _X;
 
+        /// <summary>
+        /// Y coordinate of the FieldCell where the Warrior is standing.
+        /// Y increases Bottom -> Up on a range of [0; 3]
+        /// </summary>
         public int Y
         {
             get => _Y; 
@@ -61,6 +72,7 @@ namespace Cyvatar.src.Battle.Warriors
         /// Pixel coordinates that allow to display the warrior's image on the screen.
         /// </summary>
         public Vector2 Coo;
+
         public Rectangle HitBox;
 
         #endregion Properties
@@ -72,6 +84,8 @@ namespace Cyvatar.src.Battle.Warriors
             Hp = hp;
             Side = side;
         }
+
+        #region Methods
 
         /// <summary>
         /// Converts the grid position (X, Y) into actual pixel coordinates on the screen.
@@ -101,10 +115,10 @@ namespace Cyvatar.src.Battle.Warriors
         /// The coordinates are created within a certain radius from a given central point.
         /// </summary>
         /// <returns></returns>
-        protected Vector2 CreateRandomHitValuePosition(int radious=40, bool centerIsLeft=false)
+        protected Vector2 CreateRandomHitValuePosition(int radius=40, bool centerIsLeft=false)
         {
-            int xShift = Utils.Random.RandRange(10, radious) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
-            int yShift = Utils.Random.RandRange(10, (int)(radious * 0.25)) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
+            int xShift = Utils.Random.RandRange(10, radius) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
+            int yShift = Utils.Random.RandRange(10, (int)(radius * 0.25)) * (Utils.Random.RandDouble() > 0.5 ? -1 : 1);
             return new Vector2(
                 Coo.X + (centerIsLeft ? -50 : 50) + xShift,
                 Coo.Y + 50 + yShift
@@ -129,5 +143,7 @@ namespace Cyvatar.src.Battle.Warriors
         public abstract void Draw();
 
         public abstract void Dispose();
+
+        #endregion Methods
     }
 }

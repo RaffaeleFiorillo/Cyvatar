@@ -29,7 +29,10 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
 
         #endregion Properties
 
-        protected Damager(OriginType type, float damage, int z) { Type = type; Damage = damage; Z = z; }
+        protected Damager(OriginType origin, float damage, int y) : base(origin, y)
+        { 
+            Damage = damage;
+        }
 
         #region Methods
 
@@ -51,6 +54,8 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         /// Ex: Animations, Sound Effects, ToBeDeleted, ...
         /// </summary>
         public virtual void ApplyHitEffect() { Integrity -= 1; }
+
+        public virtual void Destroy() { Integrity = 0; }
 
         #endregion Methods
     }

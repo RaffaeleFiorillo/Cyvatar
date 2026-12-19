@@ -46,7 +46,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
     {
         private static Texture2D Image;
         private const float _damage = 30;
-        protected const float _speed = 600;  // Speed of the spear in m/s
+        protected const float _speed = -600;  // Speed of the spear in m/s
 
         /// <summary>
         /// 

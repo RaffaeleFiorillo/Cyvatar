@@ -1,8 +1,9 @@
-﻿using Cyvatar.src.Utils.Animations;
+﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman;
+using Cyvatar.src.Utils.Animations;
+using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
 using System.IO;
-using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman;
-using Cyvatar.src.Battle.Attacks;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -23,23 +24,23 @@ namespace Cyvatar.src.Battle.Warriors
             DeathAnimation = new ShamanGoblinDeathAnimation(Coo, _imageScale);
 
             MaxHp = 100;
-            XMovingProbability = 0.025f;
-            YMovingProbability = 0.055f;
 
-            MaxMovingCooldownTime = 1f;
+            var movement = new RandomMovement(this, Coo);
+            movement.XMovingProbability = 0.025f;
+            movement.YMovingProbability = 0.055f;
+            movement.MaxMovingCooldownTime = 1f;
+            Movement = movement;
+
             AttackingProbability = 0.015f;
         }
 
         public override void UpdateAfterMovement()
         {
-            Coo = new Vector2(20 + X * 188, Y * -145 + 780);
-            MoveSet?.UpdateCoordinates(Coo);
-            DeathAnimation?.UpdateCoordinates(Coo);
-            HitValues.RemoveAll(hv => true);
+            Coo = new Vector2(20 + X*188, Y*-145 + 780);
+            base.UpdateAfterMovement();
 
-            UpdateHpBarPosition();
-            HitBox.X = (int)Coo.X + 20;
-            HitBox.Y = (int)Coo.Y + 30;
+            HitBox.X = (int)Coo.X + 40;
+            HitBox.Y = (int)Coo.Y + 90;
         }
 
         public override void UpdateHpBarPosition()
@@ -55,11 +56,6 @@ namespace Cyvatar.src.Battle.Warriors
         public override void AddHp(float value)
         {
             base.AddHp(value);
-        }
-
-        protected override void Move()
-        {
-            RandomCroxMovement();
         }
     }
 
@@ -89,7 +85,7 @@ namespace Cyvatar.src.Battle.Warriors
         public ShamanGoblinMoveSet(Enemy moveSetOwner, float imageScale) : base(moveSetOwner)
         {
             MoveSet.Add(new FireBombAttack(moveSetOwner.Coo, imageScale));
-            MoveSet.Add(new MagicShieldAttack(moveSetOwner.Coo, imageScale));
+            // MoveSet.Add(new MagicShieldAttack(moveSetOwner.Coo, imageScale));
         }
     }
 }

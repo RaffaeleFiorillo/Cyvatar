@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Utils.Movement;
+using Microsoft.Xna.Framework;
+using System;
 
 
 namespace Cyvatar.src.Battle.Interactables
@@ -21,12 +16,18 @@ namespace Cyvatar.src.Battle.Interactables
         /// <summary>
         /// The depth of the Damager. Allows to know the order to display the Damager on the Field.
         /// </summary>
-        public int Z;
+        public int Z {
+            get => _z == 1000 ? BattleField.RowCount - Y : _z; 
+            set { _z = value; } 
+        }
+        private int _z = 1000;
+
+        public int Y { get; set; }
 
         /// <summary>
         /// Defines if the Interactable affects the Player (EnemyFire) or an Enemy (FriendlyFire).
         /// </summary>
-        public OriginType Type;
+        public OriginType Origin;
 
         /// <summary>
         /// When Integrity reaches 0, it means the Interactable has been destroyed.
@@ -44,9 +45,6 @@ namespace Cyvatar.src.Battle.Interactables
                 if (Coo.X > GameSceneManager.ScreenWidth || Coo.X < -100)
                     return true;
 
-                if (Coo.Y > GameSceneManager.ScreenHeight)
-                    return true;
-
                 if (Integrity <= 0)
                     return true;
 
@@ -54,8 +52,16 @@ namespace Cyvatar.src.Battle.Interactables
             }
         }
 
+        /// <summary>
+        /// Component of an Interactable responsible for its movement.
+        /// </summary>
         public MovementManager Movement;
 
+        public Interactable(OriginType origin, int y) { Origin = origin; Y = y; }
+
+        /// <summary>
+        /// The base update only handles the movement. Other behaviours should be on the childs' side.
+        /// </summary>
         public virtual void Update() { Movement.Update(); }
 
         public abstract void Draw();

@@ -4,6 +4,8 @@ using System.IO;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer;
 using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Utils.Movement;
+
 
 namespace Cyvatar.src.Battle.Warriors
 {
@@ -22,22 +24,23 @@ namespace Cyvatar.src.Battle.Warriors
             MoveSet = new ArcherGoblinMoveSet(this, _imageScale);
             DeathAnimation = new ArrowGoblinDeathAnimation(Coo, _imageScale);
             MaxHp = 100;
-            XMovingProbability = 0.025f;
-            YMovingProbability = 0.055f;
 
-            MaxMovingCooldownTime = 1f;
+            var movement = new RandomMovement(this, Coo);
+            movement.XMovingProbability = 0.025f;
+            movement.YMovingProbability = 0.055f;
+            movement.MaxMovingCooldownTime = 1f;
+            Movement = movement;
+
             AttackingProbability = 0.015f;
+            HitBox.Width = 70;
         }
 
         public override void UpdateAfterMovement()
         {
-            Coo = new Vector2(X*191-20, Y*-145 + 840);
-            MoveSet?.UpdateCoordinates(Coo);
-            DeathAnimation?.UpdateCoordinates(Coo);
-            HitValues.RemoveAll(hv => true);
+            Coo = new Vector2(X*188 - 20, Y*-145 + 840);
+            base.UpdateAfterMovement();
 
-            UpdateHpBarPosition();
-            HitBox.X = (int)Coo.X + 20;
+            HitBox.X = (int)Coo.X + 80;
             HitBox.Y = (int)Coo.Y + 30;
         }
 
@@ -54,11 +57,6 @@ namespace Cyvatar.src.Battle.Warriors
         public override void AddHp(float value)
         {
             base.AddHp(value);
-        }
-
-        protected override void Move()
-        {
-            RandomCroxMovement();
         }
     }
 

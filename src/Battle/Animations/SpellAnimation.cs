@@ -102,7 +102,7 @@ namespace Cyvatar.src.Battle.Animations
                     break;
 
                 case SpellAnimationState.Launching:
-                    GraphicManager.Screen.Draw(LaunchImage, Coo, Color.White);
+                    GraphicManager.Draw(LaunchImage, Coo, Color.White);
                     break;
             }
         }

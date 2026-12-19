@@ -135,14 +135,14 @@ namespace Cyvatar.src.Battle.Warriors.Player
         public override void Draw()
         {
             // Draw HUD first
-            Hud?.Draw(GraphicManager.Screen);
+            Hud?.Draw();
 
             // Draw player body
             base.Draw();
 
             // Draw weapon when attacking
             if (State == PlayerState.Attack && WeaponImage != null)
-                GraphicManager.Screen.Draw(WeaponImage, WeaponCoo, Color.White);
+                GraphicManager.Draw(WeaponImage, WeaponCoo, Color.White);
         }
 
         public override void Dispose()

@@ -1,0 +1,87 @@
+﻿using Cyvatar.src.GameScenes;
+using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Movement;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+
+namespace Cyvatar.src.Battle.Weapons.Blaster
+{
+    public class QuantumBullet : BlasterBullet
+    {
+        public const string Name = "Quantum";
+        private static string _framesPath = Path.Combine("Battle", "Weapons", "Blaster", "Quantum");
+        public new static readonly List<Texture2D> Frames = Enumerable.Range(0, 7).Select(
+            i => GraphicManager.LoadImage(Path.Combine(_framesPath, $"{i}.png"), scale: 2.0f)
+        ).ToList();
+        private static int Speed = 300;      // Speed of the Bolt (pixel/Second)
+        private static int FrameSpeed = 25;  // Time between each frame of the Bolt animation (Frame/Second)
+        public static int EnergyCost = 30;  // Energy consumed by shooting a Bolt (Jolts)
+        public static float CooldownTime = 3f; // Time to wait before the next Bolt can be shot (Seconds)
+        private const float _damage = 100;  // Damage dealt every second the enemy is in contact with this Damager.
+
+        /// <summary>
+        /// Sound played when this bullet is created.
+        /// </summary>
+        private static Sound sound = new Sound(Path.Combine("Weapons", "QuantumSound.wav"));
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
+        public QuantumBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(_damage, pY)
+        {
+            DealsContinuousDamage = true;
+
+            Vector2 bulletCoo = GetBulletCoo(playerCoo, blasterLevel);
+            Movement = new QuantumMovement(this, bulletCoo, Speed);
+
+            sound.Play();
+        }
+
+        public override void ApplyHitEffect()
+        {
+
+        }
+
+        protected override Texture2D GetImage()
+        {
+            return Frames[(int)CurrentFrame];
+        }
+
+        public override void Update()
+        {
+            CurrentFrame += FrameSpeed * GameScene.dt;
+            base.Update();
+        }
+    }
+
+    internal class QuantumMovement : MovementManager
+    {
+        private QuantumBullet Owner;
+
+        public QuantumMovement(QuantumBullet owner, Vector2 coo, float speed) : base(coo, new Vector2(speed, 0))
+        {
+            Owner = owner;
+        }
+
+        public override void Update()
+        {
+            Coo += Speed * GameScene.dt;
+            if (Owner.CurrentFrame < QuantumBullet.Frames.Count - 1)
+                return;
+            else if (Random.RandDouble() > 0.75f)
+            {
+                Owner.Y = Random.RandInt(4);  // Quantum bullet can switch between the 4 rows at random
+                // Quantum bullet is placed on the center of the cell. X can be zero because it is irrelevant
+                Coo.Y = FieldCell.GetCellCenterCoo(0, Owner.Y).Y - 30; 
+                Owner.CurrentFrame = 0;
+            }
+            else
+                Owner.CurrentFrame = 0;
+        }
+    }
+}

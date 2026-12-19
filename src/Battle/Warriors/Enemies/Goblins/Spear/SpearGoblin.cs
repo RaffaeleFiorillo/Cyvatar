@@ -1,9 +1,10 @@
-﻿using Cyvatar.src.Utils.Animations;
+﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear;
+using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Animations;
+using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
 using System.IO;
-using Cyvatar.src.Utils;
-using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear;
-using Cyvatar.src.Battle.Attacks;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -24,24 +25,23 @@ namespace Cyvatar.src.Battle.Warriors
             DeathAnimation = new SpearGoblinDeathAnimation(Coo, _imageScale);
 
             MaxHp = 100;
-            XMovingProbability = 0.025f;
-            YMovingProbability = 0.055f;
 
-            MaxMovingCooldownTime = 1f;
-            AttackingProbability = 0.015f;
+            var movement = new RandomMovement(this, Coo);
+            movement.XMovingProbability = 0.025f;
+            movement.YMovingProbability = 0.055f;
+            movement.MaxMovingCooldownTime = 1f;
+            Movement = movement;
+
+            AttackingProbability = 0.005f;
         }
 
         public override void UpdateAfterMovement()
         {
-            Coo = new Vector2(20+X*188, Y*-145 + 820);
-            MoveSet?.UpdateCoordinates(Coo);
-            DeathAnimation?.UpdateCoordinates(Coo);
-            HitValues.RemoveAll(hv => true);
+            Coo = new Vector2(20 + X*188, Y*-145 + 820);
+            base.UpdateAfterMovement();
 
             HitBox.X = (int)Coo.X + 20;
             HitBox.Y = (int)Coo.Y + 30;
-
-            UpdateHpBarPosition();
         }
 
         public override void UpdateHpBarPosition()
@@ -57,11 +57,6 @@ namespace Cyvatar.src.Battle.Warriors
         public override void AddHp(float value)
         {
             base.AddHp(value);
-        }
-
-        protected override void Move()
-        {
-            RandomCroxMovement();
         }
     }
 

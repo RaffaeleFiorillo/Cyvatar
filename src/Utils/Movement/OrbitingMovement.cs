@@ -1,11 +1,12 @@
 ﻿using Cyvatar.src.GameScenes;
 using Microsoft.Xna.Framework;
 using System;
+using System.Diagnostics;
 
 
 namespace Cyvatar.src.Utils.Movement
 {
-    public class OrbitingMovementManager : MovementManager
+    public class OrbitingMovement : MovementManager
     {
         protected float _elapsed;
         protected float _duration;
@@ -18,10 +19,9 @@ namespace Cyvatar.src.Utils.Movement
 
         protected const float TWO_PI = MathF.PI * 2f;
 
-        public OrbitingMovementManager(Vector2 coo, Vector2 destination, float vectorialSpeed, float rotations=3) : base(coo, Vector2.Zero)
+        public OrbitingMovement(Vector2 coo, Vector2 destination, float vectorialSpeed, float rotations=3) : base(coo, Vector2.Zero)
         {
             Destination = destination;
-
             // Calculate the initial distance and angle relative to destination.
             Vector2 offset = coo - destination;
 

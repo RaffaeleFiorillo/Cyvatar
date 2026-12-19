@@ -15,7 +15,7 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         /// <param name="damage">Damage dealt in case the projectile hits a warrior on the target cell.</param>
         /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
         /// <param name="origin">Informs if the damager is on the player or enemy side.</param>
-        public InvisibleDamager(OriginType origin, int wY, float damage, Vector2 referenceCoo) : base(origin, damage, 4-wY)
+        public InvisibleDamager(OriginType origin, int wY, float damage, Vector2 referenceCoo) : base(origin, damage, wY)
         {
             GenerateHitbox(referenceCoo);
         }
@@ -28,8 +28,6 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         protected abstract void GenerateHitbox(Vector2 referenceCoo);
 
         public override Rectangle GetHitbox() { return _hitBox; }
-
-        public void Destroy() { Integrity = 0; }
 
         public override void Update() { }
 

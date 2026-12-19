@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Cyvatar.src.Battle.Interactables.Buffs;
 
 namespace Cyvatar.src.Battle
 {
@@ -19,13 +20,14 @@ namespace Cyvatar.src.Battle
 
         public const int ColumnCount = 10;
         public const int RowCount = 4;
-        private static List<List<FieldCell>> Grid = new List<List<FieldCell>>();
+        public static List<List<FieldCell>> Grid = new List<List<FieldCell>>();
 
         // Game Actors
         private BasePlayer _player;
         // private EnemyGenerator _enemyGenerator;
         public static List<Enemy> Enemies = new List<Enemy>();
         public static List<Damager> Damagers = new List<Damager>();
+        public static List<Buff> Buffs = new List<Buff>();
         public static List<FieldCellEffect> FieldEffects = new List<FieldCellEffect>();
 
         // Assets
@@ -79,13 +81,9 @@ namespace Cyvatar.src.Battle
 
             // Field.PrintGrid();
 
-            AddToBattleField(new SpearGoblin());
-            AddToBattleField(new ArcherGoblin());
-            AddToBattleField(new ArcherGoblin());
-            AddToBattleField(new ShamanGoblin());
-            AddToBattleField(new ShamanGoblin());
-            AddToBattleField(new ShamanGoblin());
-            AddToBattleField(new ShamanGoblin());
+            // AddToBattleField(new SpearGoblin());
+            // AddToBattleField(new ArcherGoblin());
+            //  AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ShamanGoblin());
             AddToBattleField(new ShamanGoblin());
 
@@ -169,8 +167,7 @@ namespace Cyvatar.src.Battle
         /// </summary>
         public static void RemoveFromCell(FieldCellEffect effect)
         {
-            Grid[effect.X][effect.Y].Effect = null;
-            effect.Dispose();
+            Grid[effect.X][effect.Y].RemoveFieldEffect();
         }
 
         #endregion Effects
@@ -188,16 +185,17 @@ namespace Cyvatar.src.Battle
 
             foreach (var enemy in Enemies) { enemy.Update(); }
             foreach (var effect in FieldEffects) { effect.Update(); }
+            // foreach (var buff in Buffs.Where(b => !b.ToBeDeleted)){buff.Update();}
 
             // Go through all Damagers on the Player's side (The ones that damage the Enemies)
-            foreach (var damager in Damagers.Where(d => d.Type == OriginType.FriendlyFire && !d.ToBeDeleted))
+            foreach (var damager in Damagers.Where(d => d.Origin == OriginType.FriendlyFire && !d.ToBeDeleted))
             {
                 damager.Update();
 
                 // Collision Logic for Enemy-Damager
-                foreach (var enemy in Enemies.Where(e => !e.IsDead))
+                foreach (var enemy in Enemies.Where(e => !e.IsDead && e.Y == damager.Y))
                 {
-                    if (enemy.Y == damager.Z && enemy.CollidesWith(damager.GetHitbox()))
+                    if (enemy.CollidesWith(damager.GetHitbox()))
                     {
                         enemy.TakeDamageFrom(damager);
                         damager.ApplyHitEffect();
@@ -206,13 +204,13 @@ namespace Cyvatar.src.Battle
             }
 
             // Go through all Damagers on the Enemies' side (The ones that damage the Player)
-            foreach (var damager in Damagers.Where(d => d.Type == OriginType.EnemyFire && !d.ToBeDeleted))
+            foreach (var damager in Damagers.Where(d => d.Origin == OriginType.EnemyFire && !d.ToBeDeleted))
             {
                 // Updating the damager
                 damager.Update();
 
                 // Collision Logic for Enemy-Damager
-                if (_player.Y == damager.Z && _player.CollidesWith(damager.GetHitbox()))
+                if (_player.Y == damager.Y && _player.CollidesWith(damager.GetHitbox()))
                 {
                     _player.TakeDamageFrom(damager);
                     damager.ApplyHitEffect();
@@ -225,12 +223,12 @@ namespace Cyvatar.src.Battle
                 if (cell.Effect.State == CellEffectState.Active)
                     cell.Effect.ApplyEffect(cell.warrior);
                 else if (cell.Effect.State == CellEffectState.Dead)
-                    cell.Effect = null;
-
+                    cell.RemoveFieldEffect();
             }
 
             // Remove all "dead" Damagers, Enemies and Effects
             Damagers = Damagers.Where(d => !d.ToBeDeleted).ToList();
+            Buffs =  Buffs.Where(d => !d.ToBeDeleted).ToList();
             FieldEffects = FieldEffects.Where(e => !e.HasEnded).ToList();
             Enemies = Enemies.Where(e => !e.IsDead).ToList();
         }
@@ -238,26 +236,29 @@ namespace Cyvatar.src.Battle
         public void Draw()
         {
             // Background
-            GraphicManager.Screen.Draw(_background, Vector2.Zero, Color.White);
+            GraphicManager.Draw(_background, Vector2.Zero, Color.White);
             
             foreach (var effect in FieldEffects) { effect.Draw(); }
             foreach (var cell in Grid.SelectMany(cl => cl).Where(c => c.IsDangerZone)) { cell.DisplayDangerZone(); }
-            GraphicManager.Screen.Draw(_gridImage, _gridCoo, Color.White);
+            GraphicManager.Draw(_gridImage, _gridCoo, Color.White);
 
-            for(int y=0; y<5; y++)
+            // For the depth to be accurate, the drawing order of the rows is top -> bottom
+            for (int y= RowCount+1; y >= -1; y--)  // There is an extra layer of depth
             {
-                
                 if (_player.Y == y) _player.Draw();
 
                 // Drawing the Enemies
                 foreach (var enemy in Enemies.Where(e => e.Y == y)) { enemy.Draw(); }
 
                 // Drawing the Damagers
-                foreach (var damager in Damagers.Where(d => d.Z == y)) { damager.Draw(); }
+                foreach (var damager in Damagers.Where(d => d.Y == y)) { damager.Draw(); }
+
+                // Drawing Buffs
+                foreach (var buff in Buffs.Where(d => d.Y == y)) { buff.Draw(); }
             }
 
             // Front Base
-            GraphicManager.Screen.Draw(_frontBase, new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height), Color.White);
+            GraphicManager.Draw(_frontBase, new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height), Color.White);
         }
 
         public void Dispose()
@@ -272,6 +273,8 @@ namespace Cyvatar.src.Battle
             FieldEffects.Clear();
             foreach (var damager in Damagers) damager.Dispose();
             Damagers.Clear();
+            foreach (var damager in Buffs) damager.Dispose();
+            Buffs.Clear();
 
             _player?.Dispose();
         }
@@ -293,6 +296,8 @@ namespace Cyvatar.src.Battle
 
     public class FieldCell
     {
+        #region Properties
+
         /// <summary>
         /// Image displayed on top of a cell to inform of a DangerZone.
         /// </summary>
@@ -327,6 +332,8 @@ namespace Cyvatar.src.Battle
         /// </summary>
         public bool IsUnoccupied { get => warrior != null; }
 
+        #endregion Properties
+
         public FieldCell(int x, int y, FieldSide side)
         {
             X = x; Y = y;
@@ -342,20 +349,24 @@ namespace Cyvatar.src.Battle
         /// <returns></returns>
         public static Vector2 GetCellCenterCoo(int x, int y)
         {
-            int topLeftCornerX = 20 + x*191;
-            int topLeftCornerY = 870 - y*145;
-
-            return new Vector2(topLeftCornerX + 89, topLeftCornerY + 65);
+            Vector2 celCoo = GetCellCoo(x, y);
+            return new Vector2(celCoo.X + 89, celCoo.Y + 65);
         }
 
         public static Vector2 GetCellCoo(int x, int y)
         {
-            return new Vector2(20 + x * 189, y * -143 + 872);
+            return new Vector2(189*x + 20, -143*y + 872);
+        }
+
+        public void RemoveFieldEffect()
+        {
+            Effect.Dispose();
+            Effect = null; 
         }
 
         public void DisplayDangerZone()
         {
-            GraphicManager.Screen.Draw(DangerZoneImage, Coo, Color.White * 0.5f);
+            GraphicManager.Draw(DangerZoneImage, Coo, Color.White * 0.5f);
         }
     }
 }
