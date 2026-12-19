@@ -249,7 +249,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             // GraphicManager.DrawRectangle(HitBox, Color.Blue);
             if (Images.ContainsKey(State))
-                GraphicManager.Draw(Images[State], Coo, Color.White);
+                GraphicManager.Draw(Images[State], Coo);
 
             if (State == PlayerState.Charge)
                 auraCharge.Draw();

@@ -1,7 +1,5 @@
 ﻿using Cyvatar.src.Battle.Animations;
 using Cyvatar.src.Battle.Interactables;
-using Cyvatar.src.Battle.Interactables.Buffs;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Battle.Warriors;
 using Microsoft.Xna.Framework;
 
@@ -45,12 +43,8 @@ namespace Cyvatar.src.Battle.Attacks
             {
                 var interactable = CreateMagicInteractable(enemy);
 
-                if (interactable is Damager)
-                    // Adds the FireBomb to the list of damagers in the Battle Field
-                    BattleField.Damagers.Add((Damager)interactable);
-                else if (interactable is Buff)
-                    // Adds the FireBomb to the list of damagers in the Battle Field
-                    BattleField.Buffs.Add((Buff)interactable);
+                // Adds the FireBomb to the list of damagers in the Battle Field
+                BattleField.Interactables.Add(interactable);
                 _hasAttacked = true;  // inform that the spear has been thrown
             }
 

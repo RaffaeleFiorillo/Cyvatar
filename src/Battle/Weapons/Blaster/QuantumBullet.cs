@@ -1,4 +1,6 @@
-﻿using Cyvatar.src.GameScenes;
+﻿using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Warriors;
+using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
@@ -21,7 +23,6 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         private static int FrameSpeed = 25;  // Time between each frame of the Bolt animation (Frame/Second)
         public static int EnergyCost = 30;  // Energy consumed by shooting a Bolt (Jolts)
         public static float CooldownTime = 3f; // Time to wait before the next Bolt can be shot (Seconds)
-        private const float _damage = 100;  // Damage dealt every second the enemy is in contact with this Damager.
 
         /// <summary>
         /// Sound played when this bullet is created.
@@ -32,30 +33,28 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         /// 
         /// </summary>
         /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
-        public QuantumBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(_damage, pY)
+        public QuantumBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(new Damage(100, true), pY)
         {
-            DealsContinuousDamage = true;
-
             Vector2 bulletCoo = GetBulletCoo(playerCoo, blasterLevel);
             Movement = new QuantumMovement(this, bulletCoo, Speed);
 
             sound.Play();
         }
 
-        public override void ApplyHitEffect()
+        public override void ApplyHitEffect(Warrior warrior)
         {
-
+            warrior.TakeDamage(_Damage);
         }
 
-        protected override Texture2D GetImage()
-        {
-            return Frames[(int)CurrentFrame];
-        }
-
-        public override void Update()
+        protected override void ONStateUpdate()
         {
             CurrentFrame += FrameSpeed * GameScene.dt;
-            base.Update();
+            Movement.Update();
+        }
+
+        protected override void ONStateDraw()
+        {
+            GraphicManager.Draw(Frames[(int)CurrentFrame], Coo);
         }
     }
 

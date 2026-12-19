@@ -1,5 +1,4 @@
 ﻿using Cyvatar.src.Battle.Attacks;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.IO;
@@ -10,7 +9,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
 {
     public class SpearThrustAttack : FrameAttack
     {
-        private InvisibleDamager _spearHead;
+        private Interactable _spearHead;
         private bool _hasAttacked = false;
         private bool _enemyCooHasBeenReset = false;
 
@@ -42,7 +41,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
                     enemy.Coo = new Vector2(enemy.Coo.X - 20, enemy.Coo.Y);  // Make the Goblin go a little further when thrusting.
                     AttackAnimation.UpdateCoordinates(enemy.Coo);
                     _spearHead = new GoblinThrustSpear(enemy.Coo, enemy.Y);
-                    BattleField.Damagers.Add(_spearHead);
+                    BattleField.Interactables.Add(_spearHead);
                     _hasAttacked = true;
                 }
                 return;
@@ -82,19 +81,44 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear
         }
     }
 
-    public class GoblinThrustSpear : InvisibleDamager
+    public class GoblinThrustSpear : Interactable
     {
-        private const float _damage = 50;
+        private static Damage _Damage = new Damage(50);
+        protected Rectangle _hitBox;
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
-        public GoblinThrustSpear(Vector2 referenceCoo, int wY) : base(OriginType.EnemyFire, wY, _damage, referenceCoo) { }
+        public GoblinThrustSpear(Vector2 referenceCoo, int wY) : base(OriginType.EnemyFire, wY) 
+        {
+            GenerateHitbox(referenceCoo);
+        }
 
-        protected override void GenerateHitbox(Vector2 referenceCoo)
+        protected void GenerateHitbox(Vector2 referenceCoo)
         {
             _hitBox = new Rectangle((int)referenceCoo.X - 60, (int)referenceCoo.Y + 70, 30, 30);
+        }
+
+        public override void ApplyHitEffect(Warrior warrior)
+        {
+            warrior.TakeDamage(_Damage);
+            Destroy();
+        }
+
+        public override Rectangle GetHitbox()
+        {
+            return _hitBox;
+        }
+
+        protected override void ONStateDraw()
+        {
+            // Does nothing by design
+        }
+
+        protected override void ONStateUpdate()
+        {
+            // Does nothing by design
         }
     }
 }

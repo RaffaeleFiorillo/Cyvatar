@@ -1,19 +1,21 @@
 ﻿using Cyvatar.src.Battle.Interactables;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Cyvatar.src.Battle.Warriors;
 
 
 namespace Cyvatar.src.Battle.Weapons.Blaster
 {
-    public abstract class BlasterBullet : Damager
+    public abstract class BlasterBullet : Interactable
     {
         public float CurrentFrame { get; set; } = 0;
         protected static readonly List<Texture2D> Frames;
+        protected Damage _Damage;
 
-        protected BlasterBullet(float damage, int pY) : base(OriginType.FriendlyFire, damage, pY)
+        protected BlasterBullet(Damage damage, int pY) : base(OriginType.FriendlyFire, pY)
         {
+            _Damage = damage;
         }
 
         protected Vector2 GetBulletCoo(Vector2 playerCoo, int blasterLevel)
@@ -21,17 +23,20 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
             return new Vector2(playerCoo.X + 180 + 30 * blasterLevel, playerCoo.Y + 85);
         }
 
+        public override void ApplyHitEffect(Warrior warrior)
+        {
+            warrior.TakeDamage(_Damage);
+            Destroy();
+        }
+
         public override Rectangle GetHitbox()
         {
-            // Example: adjust these values to match the sprite size
             return new Rectangle((int)Coo.X + 8, (int)Coo.Y + 10, 50, 50);
         }
 
-        // Draw bullet using MonoGame's SpriteBatch
-        public override void Draw()
+        protected override void ONStateDraw()
         {
-            GraphicManager.DrawRectangle(GetHitbox(), Color.Red);
-            GraphicManager.Draw(GetImage(), Coo, Color.White);
+            // GraphicManager.DrawRectangle(GetHitbox(), Color.Red);
         }
 
         public override void Dispose()

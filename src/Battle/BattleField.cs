@@ -1,5 +1,4 @@
 ﻿using Cyvatar.src.Battle.Effects;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Battle.Interactables;
 using Cyvatar.src.Battle.Warriors;
 using Cyvatar.src.Battle.Warriors.Player;
@@ -10,7 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Cyvatar.src.Battle.Interactables.Buffs;
+
 
 namespace Cyvatar.src.Battle
 {
@@ -26,8 +25,7 @@ namespace Cyvatar.src.Battle
         private BasePlayer _player;
         // private EnemyGenerator _enemyGenerator;
         public static List<Enemy> Enemies = new List<Enemy>();
-        public static List<Damager> Damagers = new List<Damager>();
-        public static List<Buff> Buffs = new List<Buff>();
+        public static List<Interactable> Interactables = new List<Interactable>();
         public static List<FieldCellEffect> FieldEffects = new List<FieldCellEffect>();
 
         // Assets
@@ -35,6 +33,7 @@ namespace Cyvatar.src.Battle
         private Texture2D _gridImage;
         private Vector2 _gridCoo = new Vector2(0, 430);
         private Texture2D _frontBase;
+        private static Vector2 _frontBaseCoo;
 
         #endregion Properties
 
@@ -74,6 +73,7 @@ namespace Cyvatar.src.Battle
             _background = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Field.png"));
             _gridImage = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "Grid.png"));
             _frontBase = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Base.png"));
+            _frontBaseCoo = new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height);
 
             // Create player
             _player = new BlasterPlayer();
@@ -81,9 +81,9 @@ namespace Cyvatar.src.Battle
 
             // Field.PrintGrid();
 
-            // AddToBattleField(new SpearGoblin());
+            AddToBattleField(new SpearGoblin());
             // AddToBattleField(new ArcherGoblin());
-            //  AddToBattleField(new ArcherGoblin());
+            AddToBattleField(new ArcherGoblin());
             AddToBattleField(new ShamanGoblin());
             AddToBattleField(new ShamanGoblin());
 
@@ -187,33 +187,30 @@ namespace Cyvatar.src.Battle
             foreach (var effect in FieldEffects) { effect.Update(); }
             // foreach (var buff in Buffs.Where(b => !b.ToBeDeleted)){buff.Update();}
 
-            // Go through all Damagers on the Player's side (The ones that damage the Enemies)
-            foreach (var damager in Damagers.Where(d => d.Origin == OriginType.FriendlyFire && !d.ToBeDeleted))
+            // Go through all Interactable on the Player's side (The ones that affect the Enemies)
+            foreach (var interactable in Interactables.Where(d => d.Origin == OriginType.FriendlyFire && !d.ToBeDeleted))
             {
-                damager.Update();
+                interactable.Update();
 
                 // Collision Logic for Enemy-Damager
-                foreach (var enemy in Enemies.Where(e => !e.IsDead && e.Y == damager.Y))
+                foreach (var enemy in Enemies.Where(e => !e.IsDead && e.Y == interactable.Y))
                 {
-                    if (enemy.CollidesWith(damager.GetHitbox()))
+                    if (enemy.CollidesWith(interactable.GetHitbox()))
                     {
-                        enemy.TakeDamageFrom(damager);
-                        damager.ApplyHitEffect();
+                        interactable.ApplyHitEffect(enemy);
                     }
                 }
             }
 
-            // Go through all Damagers on the Enemies' side (The ones that damage the Player)
-            foreach (var damager in Damagers.Where(d => d.Origin == OriginType.EnemyFire && !d.ToBeDeleted))
+            // Go through all interactables on the Enemies' side (The ones that damage the Player)
+            foreach (var interactable in Interactables.Where(d => d.Origin == OriginType.EnemyFire && !d.ToBeDeleted))
             {
-                // Updating the damager
-                damager.Update();
+                interactable.Update();
 
                 // Collision Logic for Enemy-Damager
-                if (_player.Y == damager.Y && _player.CollidesWith(damager.GetHitbox()))
+                if (_player.Y == interactable.Y && _player.CollidesWith(interactable.GetHitbox()))
                 {
-                    _player.TakeDamageFrom(damager);
-                    damager.ApplyHitEffect();
+                    interactable.ApplyHitEffect(_player);
                 }
             }
 
@@ -227,8 +224,7 @@ namespace Cyvatar.src.Battle
             }
 
             // Remove all "dead" Damagers, Enemies and Effects
-            Damagers = Damagers.Where(d => !d.ToBeDeleted).ToList();
-            Buffs =  Buffs.Where(d => !d.ToBeDeleted).ToList();
+            Interactables = Interactables.Where(d => !d.ToBeDeleted).ToList();
             FieldEffects = FieldEffects.Where(e => !e.HasEnded).ToList();
             Enemies = Enemies.Where(e => !e.IsDead).ToList();
         }
@@ -236,11 +232,11 @@ namespace Cyvatar.src.Battle
         public void Draw()
         {
             // Background
-            GraphicManager.Draw(_background, Vector2.Zero, Color.White);
+            GraphicManager.Draw(_background, Vector2.Zero);
             
             foreach (var effect in FieldEffects) { effect.Draw(); }
             foreach (var cell in Grid.SelectMany(cl => cl).Where(c => c.IsDangerZone)) { cell.DisplayDangerZone(); }
-            GraphicManager.Draw(_gridImage, _gridCoo, Color.White);
+            GraphicManager.Draw(_gridImage, _gridCoo);
 
             // For the depth to be accurate, the drawing order of the rows is top -> bottom
             for (int y= RowCount+1; y >= -1; y--)  // There is an extra layer of depth
@@ -251,14 +247,11 @@ namespace Cyvatar.src.Battle
                 foreach (var enemy in Enemies.Where(e => e.Y == y)) { enemy.Draw(); }
 
                 // Drawing the Damagers
-                foreach (var damager in Damagers.Where(d => d.Y == y)) { damager.Draw(); }
-
-                // Drawing Buffs
-                foreach (var buff in Buffs.Where(d => d.Y == y)) { buff.Draw(); }
+                foreach (var interactable in Interactables.Where(d => d.Y == y)) { interactable.Draw(); }
             }
 
             // Front Base
-            GraphicManager.Draw(_frontBase, new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height), Color.White);
+            GraphicManager.Draw(_frontBase, _frontBaseCoo);
         }
 
         public void Dispose()
@@ -271,10 +264,8 @@ namespace Cyvatar.src.Battle
             Enemies.Clear();
             foreach (var effect in FieldEffects) effect.Dispose();
             FieldEffects.Clear();
-            foreach (var damager in Damagers) damager.Dispose();
-            Damagers.Clear();
-            foreach (var damager in Buffs) damager.Dispose();
-            Buffs.Clear();
+            foreach (var damager in Interactables) damager.Dispose();
+            Interactables.Clear();
 
             _player?.Dispose();
         }

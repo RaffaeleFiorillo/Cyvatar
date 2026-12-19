@@ -1,8 +1,6 @@
 ﻿using Cyvatar.src.Battle.Animations;
 using Cyvatar.src.Battle.Attacks;
 using Cyvatar.src.Battle.Interactables;
-using Cyvatar.src.Battle.Interactables.Buffs;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
@@ -58,7 +56,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
         #endregion Methods
     }
     
-    internal class MagicShield : Buff
+    internal class MagicShield : Interactable
     {
         private const float _speed = 200;
         private bool IsActive = false;
@@ -89,30 +87,27 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
             return _HitBox;
         }
 
-        public override void ApplyEffect(Damager damager)
+        public override void ApplyHitEffect(Warrior warrior)
         {
-            if (IsActive) damager.Destroy();
+            if (!IsActive) return;
         }
 
-        public override void Update()
+        protected override void ONStateUpdate()
         {
             if(!IsActive && Coo == _Destination)
             {
                 // ActivationAnimation.Update();
                 IsActive = true; // ActivationAnimation.HasEnded;
-                HasCollision = true;
 
                 return;
             }
 
-
-
-            base.Update();
+            Movement.Update();
             EtherealFormAnimation.UpdateCoordinates(Coo);
             EtherealFormAnimation.Update();
         }
 
-        public override void Draw()
+        protected override void ONStateDraw()
         {
             if (IsActive)
             {
@@ -124,6 +119,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
 
         public override void Dispose()
         {
+            base.Dispose();
             EtherealFormAnimation?.Dispose();
         }
     }
@@ -137,103 +133,6 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
             )
         {
             Center = center;
-        }
-    }
-
-
-    internal class MagicShieldOther : Buff
-    {
-        internal enum MagicShieldForm
-        {
-            Creation,
-            Ethereal,
-            Shield,
-        }
-
-        private MagicShieldForm _Form
-        {
-            get
-            {
-                if (!CreationAnimation.HasEnded) return MagicShieldForm.Creation;
-                if (!_hasHit) return MagicShieldForm.Ethereal;
-                return MagicShieldForm.Shield;
-            }
-        }
-
-        private const float _speed = 200;
-        private bool _hasHit = false;
-        private MagicShieldCreationAnimation CreationAnimation;
-        private MagicBubbleAnimation EtherealFormAnimation;
-        // private MagicShieldAnimation ShieldFormAnimation:
-        // private ShieldExpansionAnimation HitAnimation;
-
-        public MagicShieldOther(Vector2 goblinCoo, int wY) : base(OriginType.EnemyFire, wY)
-        {
-            // First, a random Enemy is selected on the BattleField to receive the shield
-            Enemy randomEnemy = Random.ChooseRandom(BattleField.Enemies);
-            // The selected enemy is prevented from moving until it receives the shield
-            randomEnemy.MovementIsFrozen = true;
-            // The Destination of the Shield is set to be the center of the cell where the Enemy is currently at
-            Vector2 destination = FieldCell.GetCellCenterCoo(randomEnemy.X, randomEnemy.Y);
-
-            Movement = new OrbitingMovement(goblinCoo, destination, _speed, 5);
-
-            Vector2 animationCenterCoo = new Vector2(goblinCoo.X - 30, goblinCoo.Y + 30);
-            // CreationAnimation = new MagicShieldCreationAnimation(animationCenterCoo);
-            EtherealFormAnimation = new MagicBubbleAnimation(animationCenterCoo, 20, MagicShield.Colors, 10);
-            // ShieldFormAnimation = new MagicShieldAnimation(animationCenterCoo);
-        }
-
-        public override Rectangle GetHitbox()
-        {
-            return new Rectangle((int)Coo.X, (int)Coo.Y, 200, 200);
-        }
-
-        public override void ApplyEffect(Damager damager)
-        {
-            damager.Destroy();
-        }
-
-        public override void Update()
-        {
-            base.Update();
-
-            switch (_Form)
-            {
-                case MagicShieldForm.Creation:
-                    CreationAnimation.Update();
-                    break;
-                case MagicShieldForm.Ethereal:
-                    EtherealFormAnimation.Update();
-                    break;
-                case MagicShieldForm.Shield:
-                    //ShieldAnimation.Update();
-                    break;
-            }
-        }
-
-        public override void Draw()
-        {
-            switch (_Form)
-            {
-                case MagicShieldForm.Creation:
-                    CreationAnimation.Draw();
-                    break;
-                case MagicShieldForm.Ethereal:
-                    EtherealFormAnimation.Draw();
-                    break;
-                case MagicShieldForm.Shield:
-                    //ShieldAnimation.Draw();
-                    break;
-            }
-        }
-
-        public override void Dispose()
-        {
-            CreationAnimation?.Dispose();
-            EtherealFormAnimation?.Dispose();
-            // ShieldFormAnimation?.Dispose();
-            // HitAnimation?.Dispose();
         }
     }
 }

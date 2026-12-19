@@ -1,11 +1,12 @@
-﻿using Cyvatar.src.GameScenes;
+﻿using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Movement;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Microsoft.Xna.Framework;
 
 
 namespace Cyvatar.src.Battle.Weapons.Blaster
@@ -21,7 +22,6 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         private static int FrameSpeed = 20;  // Time between each frame of the Bolt animation (Frame/Second)
         public static int EnergyCost = 1;  // Energy consumed by shooting a Bolt (Jolts)
         public static float CooldownTime = 0.06f; // Time to wait before the next Bolt can be shot (Seconds)
-        private const float _damage = 1;
 
         /// <summary>
         /// Sound played when this bullet is created.
@@ -32,7 +32,7 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         /// 
         /// </summary>
         /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
-        public ElectronBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(_damage, pY)
+        public ElectronBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(new Damage(1), pY)
         {
             sound.Stop();
 
@@ -48,15 +48,15 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
             return new Rectangle((int)Coo.X + 10, (int)Coo.Y + 20, 20, 20);
         }
 
-        protected override Texture2D GetImage()
+        protected override void ONStateUpdate()
         {
-            return Frames[(int)CurrentFrame];
+            Movement.Update();
+            CurrentFrame = (CurrentFrame + FrameSpeed * GameScene.dt) % Frames.Count;
         }
 
-        public override void Update()
+        protected override void ONStateDraw()
         {
-            base.Update();
-            CurrentFrame = (CurrentFrame + FrameSpeed * GameScene.dt) % Frames.Count;
+            GraphicManager.Draw(Frames[(int)CurrentFrame], Coo);
         }
     }
 }

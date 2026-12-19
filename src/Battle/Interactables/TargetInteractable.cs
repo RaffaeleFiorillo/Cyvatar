@@ -1,15 +1,15 @@
 ﻿using Microsoft.Xna.Framework;
 
 
-namespace Cyvatar.src.Battle.Interactables.Damagers
+namespace Cyvatar.src.Battle.Interactables
 {
-    public abstract class TargetDamager : Damager
+    public abstract class TargetInteractable : Interactable
     {
         protected Vector2 Destination;
         protected int DestinationX;
         protected int DestinationY;
 
-        public TargetDamager(OriginType type, float damage, int wY) : base(type, damage, wY) { SetRandomFieldDestination(wY); }
+        public TargetInteractable(OriginType type, int wY) : base(type, wY) { SetRandomFieldDestination(wY); }
 
         protected virtual void SetRandomFieldDestination(int y)
         {

@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 using System;
 
 
-namespace Cyvatar.src.Battle.Interactables.Damagers
+namespace Cyvatar.src.Battle.Interactables
 {
     public enum ParabolicProjectileState
     {
@@ -14,11 +14,11 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         AtDestination
     }
 
-    public abstract class ParabolicDamager : TargetDamager
+    public abstract class ParabolicProjectile : TargetInteractable
     {
         #region Properties
 
-        protected ParabolicProjectileState State
+        protected ParabolicProjectileState MovementState
         {
             get
             {
@@ -50,7 +50,7 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
         /// <param name="speed">Vectorial Speed of the projectile.</param>
         /// <param name="wY">Warrior's Cell Y coordinate on the BattleField Grid.</param>
         /// <param name="origin">Informs if the damager is on the player or enemy side.</param>
-        protected ParabolicDamager(Vector2 initialCoo, float damage, float speed, int wY, OriginType origin) : base(origin, damage, wY)
+        protected ParabolicProjectile(Vector2 initialCoo, float speed, int wY, OriginType origin) : base(origin, wY)
         {
             Vector2 coo = new Vector2(initialCoo.X, initialCoo.Y + 50);
             SetRandomFieldDestination(wY);
@@ -58,11 +58,6 @@ namespace Cyvatar.src.Battle.Interactables.Damagers
 
             // ATTENTION!!! Remember to Set the Danger Zone to False when the projectile no longer exists.
             BattleField.SetDangerZone(DestinationX, DestinationY, true);
-        }
-
-        public override void Draw()
-        {
-            GraphicManager.Draw(GetImage(), Coo, Color.White);
         }
     }
 }

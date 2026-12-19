@@ -1,0 +1,30 @@
+Taroks:
+To use a Tarok, you must:
+	1- Charge your Mana;
+	2- Choose the Tarok (Square, Circle, Triangle or X)
+	3- Perform the Spell (Given a sequence of buttons, Press the right button at the right time before the Mana runs out)
+	As soon as you make a mistake, you loose your mana, the Tarok is burnt*1 and you must start again.
+	If the Mana runs out while performing the spell, the tarok is burnt*1;
+	*1: A Burned Tarok can no longer appear in the current battle;
+	Skill-Tree
+	Types:
+	- [A] Attack: Direct damage to the enemy (Effect is applied when hitting an enemy);
+	- [F] Field: strong but cell-dependent (Effect is turned on when entering the Cell and turned of when going out);
+	- [B] Buff: Weak but non-local and Instantaneous (Effect is turned on when Collides with target);
+	- [M] Miscellaneous: Various effects;
+	Examples:
+	 - Erase all Field Effects from your side of the battlefield [M];
+	 - Boost all damage 10% [B];
+	 - Lower all damage 30% [F];
+	 - Fireball: [A]
+	 - Unburn Random Tarok: [M];
+
+Enemies:
+- Bandits;
+- Elemental Golems;
+- Wizards/Whitches;
+- Spies;
+- Royal Guard;
+- Skeletons;
+- Ghosts;
+- Cyvatars;

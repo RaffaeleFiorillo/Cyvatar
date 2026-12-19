@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using Cyvatar.src.Battle.Interactables;
 
 
 namespace Cyvatar.src.Battle.Weapons.Blaster
@@ -21,7 +22,6 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         private const int FrameSpeed = 25;  // Time between each frame of the Bolt animation (Frame/Second)
         public const int EnergyCost = 30;  // Energy consumed by shooting a Bolt (Jolts)
         public const float CooldownTime = 3f; // Time to wait before the next Bolt can be shot (Seconds)
-        private const float _damage = 60;
 
         /// <summary>
         /// Sound played when this bullet is created.
@@ -32,7 +32,7 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
         /// 
         /// </summary>
         /// <param name="pY">Player Y coordinate on the BattleField Cell Grid.</param>
-        public BoltBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(_damage, pY)
+        public BoltBullet(Vector2 playerCoo, int pY, int blasterLevel) : base(new Damage(60), pY)
         {
             Vector2 bulletCoo = GetBulletCoo(playerCoo, blasterLevel);
             Movement = new LinearMovement(bulletCoo, Speed);
@@ -40,15 +40,15 @@ namespace Cyvatar.src.Battle.Weapons.Blaster
             sound.Play();
         }
 
-        public override void Update()
+        protected override void ONStateUpdate()
         {
-            base.Update();
+            Movement.Update();
             CurrentFrame = (CurrentFrame + FrameSpeed * GameScene.dt) % Frames.Count;
         }
 
-        protected override Texture2D GetImage()
+        protected override void ONStateDraw()
         {
-            return Frames[(int)CurrentFrame];
+            GraphicManager.Draw(Frames[(int)CurrentFrame], Coo);
         }
     }
 }

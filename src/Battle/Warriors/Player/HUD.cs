@@ -120,20 +120,20 @@ namespace Cyvatar.src.Battle.Warriors.Player
             GraphicManager.DrawRectangle(_energyRect, _energyColor);
 
             // Main HUD frame
-            GraphicManager.Draw(_playerHudImage, _statsImageCoo, Color.White);
+            GraphicManager.Draw(_playerHudImage, _statsImageCoo);
 
             GraphicManager.DrawCenteredText(((int)_player.Hp).ToString(), BattleScene.HpFont, HpTextRectanlge, Color.White);
             // GraphicManager.DrawRectangle(HpTextRectanlge, Color.Red);
 
             // Current attack mode icon
-            GraphicManager.Draw(_attackModeImages[_player.CurrentAttackMode], _attackModeIconCoo, Color.White);
+            GraphicManager.Draw(_attackModeImages[_player.CurrentAttackMode], _attackModeIconCoo);
 
 
             // Mana bar (frame based)
-            GraphicManager.Draw(_manaBarImages[_manaFrame], _manaBarrImageCoo, Color.White);
+            GraphicManager.Draw(_manaBarImages[_manaFrame], _manaBarrImageCoo);
 
             // Taroks HUD
-            GraphicManager.Draw(_taroksHudImage, _taroksHudImageCoo, Color.White);
+            GraphicManager.Draw(_taroksHudImage, _taroksHudImageCoo);
         }
 
         public void Dispose()

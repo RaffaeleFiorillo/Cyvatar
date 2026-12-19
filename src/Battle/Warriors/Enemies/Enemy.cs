@@ -1,5 +1,4 @@
 ﻿using Cyvatar.src.Battle.Attacks;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Movement;
 using Cyvatar.src.Utils.Animations;
@@ -7,6 +6,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
+using Cyvatar.src.Battle.Interactables;
+
 
 namespace Cyvatar.src.Battle.Warriors
 {
@@ -121,11 +122,14 @@ namespace Cyvatar.src.Battle.Warriors
             HpRectangle.Y = originalBottom - HpRectangle.Height;
         }
 
-        public override void TakeDamageFrom(Damager damager)
+        public override void TakeDamage(Damage damage)
         {
-            float damageTaken = damager.DealsContinuousDamage ? damager.Damage * GameScene.dt : damager.Damage;
-            if (HitValues.Count > 5) HitValues.RemoveAt(0);
-            HitValues.Add(new HitValue((int)damageTaken, CreateRandomHitValuePosition()));  // Display the damage taken on the screen
+            float damageTaken = damage.CalculateDamage();
+
+            // There cannot be more than 4 Hits displayed at once.
+            if (HitValues.Count > 6) HitValues.RemoveAt(0);
+            HitValues.Add(new HitValue(damageTaken, CreateRandomHitValuePosition()));  // Display the damage taken on the screen
+
             AddHp(-damageTaken);
         }
 
@@ -162,7 +166,7 @@ namespace Cyvatar.src.Battle.Warriors
         public override void Draw()
         {
             GraphicManager.DrawRectangle(HpRectangle, HpColor);
-            GraphicManager.Draw(HpBarrBorder, HpBorderCoo, Color.White);
+            GraphicManager.Draw(HpBarrBorder, HpBorderCoo);
 
             switch (State)
             {
@@ -176,7 +180,7 @@ namespace Cyvatar.src.Battle.Warriors
                     break;
 
                 default:
-                    GraphicManager.Draw(IdleImage, Coo, Color.White);
+                    GraphicManager.Draw(IdleImage, Coo);
                     break;
             }
 

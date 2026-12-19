@@ -44,7 +44,7 @@ namespace Cyvatar.src.Utils.Animations
 
         public override void Draw()
         {
-            GraphicManager.Draw(_frames[CurrentFrame], Coo, Color.White);
+            GraphicManager.Draw(_frames[CurrentFrame], Coo);
         }
 
         public override void Dispose()

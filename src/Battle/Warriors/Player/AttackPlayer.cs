@@ -142,7 +142,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
             // Draw weapon when attacking
             if (State == PlayerState.Attack && WeaponImage != null)
-                GraphicManager.Draw(WeaponImage, WeaponCoo, Color.White);
+                GraphicManager.Draw(WeaponImage, WeaponCoo);
         }
 
         public override void Dispose()

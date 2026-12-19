@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Cyvatar.src.GameScenes;
-using Cyvatar.src.Battle.Interactables.Damagers;
 using Cyvatar.src.Battle.Weapons.Blaster;
+using Cyvatar.src.Battle.Interactables;
 
 
 namespace Cyvatar.src.Battle.Warriors.Player
@@ -38,7 +38,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode1()
         {
             ShootingCurrentCooldownTime = BoltBullet.CooldownTime;
-            BattleField.Damagers.Add(new BoltBullet(Coo, Y, WeaponLevel));
+            BattleField.Interactables.Add(new BoltBullet(Coo, Y, WeaponLevel));
             AddEnergy(-BoltBullet.EnergyCost);
         }
 
@@ -46,7 +46,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode2()
         {
             ShootingCurrentCooldownTime = ElectronBullet.CooldownTime;
-            BattleField.Damagers.Add(new ElectronBullet(Coo, Y, WeaponLevel));
+            BattleField.Interactables.Add(new ElectronBullet(Coo, Y, WeaponLevel));
             AddEnergy(-ElectronBullet.EnergyCost);
         }
 
@@ -54,7 +54,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         private void AttackMode3()
         {
             ShootingCurrentCooldownTime = QuantumBullet.CooldownTime;
-            BattleField.Damagers.Add(new QuantumBullet(Coo, Y, WeaponLevel));
+            BattleField.Interactables.Add(new QuantumBullet(Coo, Y, WeaponLevel));
             AddEnergy(-QuantumBullet.EnergyCost);
         }
 
@@ -63,19 +63,18 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
         }
 
-        public override void TakeDamageFrom(Damager damager)
+        public override void TakeDamage(Damage damage)
         {
             if (State == PlayerState.Block && forceField.BarrierIsComplete)
                 return;
 
-            float damageTaken = damager.DealsContinuousDamage ? damager.Damage * GameScene.dt : damager.Damage;
+            float damageTaken = damage.CalculateDamage();
 
             // There cannot be more than 4 Hits displayed at once.
             if (HitValues.Count > 6) HitValues.RemoveAt(0);
             HitValues.Add(new HitValue(damageTaken, CreateRandomHitValuePosition(100, centerIsLeft:true)));  // Display the damage taken on the screen
             
-            Hp -= damageTaken;
-            AddHp(-damager.Damage);
+            AddHp(-damageTaken);
         }
 
         protected override void Attack()
@@ -89,7 +88,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
                 AttackEnergyChargingCooldownTime = AttackEnergyChargingMaxTime;
 
                 // Remove bullets that have left the screen
-                BattleField.Damagers.RemoveAll(damager => damager.Coo.X >= GameSceneManager.ScreenWidth);
+                BattleField.Interactables.RemoveAll(damager => damager.Coo.X >= GameSceneManager.ScreenWidth);
             }
         }
 

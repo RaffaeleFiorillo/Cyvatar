@@ -33,7 +33,13 @@ This table shows stuff to be done in the future (to expand the game or to fix bu
 -------------------------------------------------------------------------------------------------------------------------
   14 | Dispose of previous GameScenes (make pertinent classes inherit from IDisposable)  |  Done   |      7       |  8  |
 -------------------------------------------------------------------------------------------------------------------------
-  15 | Draw elements based on their depth                                                | Pendent |      5       |  5  |
+  15 | Draw elements based on their depth                                                |  Done   |      5       |  5  |
 -------------------------------------------------------------------------------------------------------------------------
   16 | Implement Taroks (Magic items usable in battle, that appear at random orders)     | Pendent |      5       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
+  17 | Warrior Movement should be handled by a fitting MovementManager                   |  Done   |      2       |  5  |
+-------------------------------------------------------------------------------------------------------------------------
+  18 | Add some Spells for the Shaman (Shield, AttackBuff,...)                           | Pendent |      5       |  6  |
+-------------------------------------------------------------------------------------------------------------------------
+  19 | Following the way of [17], make everithing a component                            | Pendent |      5       |  7  |
 -------------------------------------------------------------------------------------------------------------------------

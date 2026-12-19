@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using Cyvatar.src.Battle.Interactables.Damagers;
+using Cyvatar.src.Battle.Interactables;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -105,10 +105,10 @@ namespace Cyvatar.src.Battle.Warriors
         }
 
         /// <summary>
-        /// Defines the logic of taking damage from a Damager.
+        /// Defines the logic of taking damage.
         /// </summary>
-        /// <param name="damager"></param>
-        public abstract void TakeDamageFrom(Damager damager);
+        /// <param name="damage"></param>
+        public abstract void TakeDamage(Damage damage);
 
         /// <summary>
         /// This method creates a random coordinate to where a Hit value should be displayed.
