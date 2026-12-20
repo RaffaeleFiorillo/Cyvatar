@@ -84,7 +84,9 @@ namespace Cyvatar.src.Battle.Warriors
         {
             MoveSet?.UpdateCoordinates(Coo);
             DeathAnimation?.UpdateCoordinates(Coo);
-            HitValues.Clear();
+
+            _HitDisplayer?.UpdateCoordinates(X, Y);
+
             UpdateHpBarPosition();
         }
 
@@ -126,9 +128,7 @@ namespace Cyvatar.src.Battle.Warriors
         {
             float damageTaken = damage.CalculateDamage();
 
-            // There cannot be more than 4 Hits displayed at once.
-            if (HitValues.Count > 6) HitValues.RemoveAt(0);
-            HitValues.Add(new HitValue(damageTaken, CreateRandomHitValuePosition()));  // Display the damage taken on the screen
+            _HitDisplayer.AddHit(damageTaken);
 
             AddHp(-damageTaken);
         }
@@ -185,7 +185,7 @@ namespace Cyvatar.src.Battle.Warriors
             }
 
             // GraphicManager.DrawRectangle(HitBox, Color.Red*0.25f);
-            foreach (var hitValue in HitValues) hitValue.Draw();
+            _HitDisplayer.Draw();
         }
 
         public override void Dispose()

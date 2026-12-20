@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 
-namespace Cyvatar.src.Battle.Interactables
+namespace Cyvatar.src.Battle.Warriors
 {
     public class HitValue
     {

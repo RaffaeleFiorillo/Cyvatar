@@ -69,11 +69,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
                 return;
 
             float damageTaken = damage.CalculateDamage();
-
-            // There cannot be more than 4 Hits displayed at once.
-            if (HitValues.Count > 6) HitValues.RemoveAt(0);
-            HitValues.Add(new HitValue(damageTaken, CreateRandomHitValuePosition(100, centerIsLeft:true)));  // Display the damage taken on the screen
-            
+            _HitDisplayer.AddHit(damageTaken);
             AddHp(-damageTaken);
         }
 

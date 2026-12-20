@@ -132,6 +132,12 @@ namespace Cyvatar.src.Battle.Warriors.Player
             base.Act(pressedButtons);
         }
 
+        public override void Update()
+        {
+            base.Update();
+            _HitDisplayer.Update();
+        }
+
         public override void Draw()
         {
             // Draw HUD first
@@ -143,6 +149,8 @@ namespace Cyvatar.src.Battle.Warriors.Player
             // Draw weapon when attacking
             if (State == PlayerState.Attack && WeaponImage != null)
                 GraphicManager.Draw(WeaponImage, WeaponCoo);
+
+            _HitDisplayer.Draw();
         }
 
         public override void Dispose()

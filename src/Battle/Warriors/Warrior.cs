@@ -30,11 +30,7 @@ namespace Cyvatar.src.Battle.Warriors
 
         public float Hp;
 
-        /// <summary>
-        /// Every item in this list is a number that represents a damage taken.
-        /// It is useful to later display the numeric value on the screen.
-        /// </summary>
-        public List<HitValue> HitValues = new List<HitValue>();
+        protected HitDisplayer _HitDisplayer;
 
         /// <summary>
         /// X coordinate of the FieldCell where the Warrior is standing.
@@ -83,6 +79,9 @@ namespace Cyvatar.src.Battle.Warriors
             Y = y;
             Hp = hp;
             Side = side;
+
+            Vector2 hitsCoo = FieldCell.GetCellCenterCoo(X, Y);
+            _HitDisplayer = new HitDisplayer(hitsCoo, 50);
         }
 
         #region Methods
@@ -130,11 +129,7 @@ namespace Cyvatar.src.Battle.Warriors
         /// </summary>
         public virtual void Update()
         {
-            foreach (HitValue hitValue in HitValues)
-                hitValue.Update();
-
-            // Remove all faded hits
-            HitValues = HitValues.Where(hv => hv.Solidity > 0).ToList();
+            _HitDisplayer.Update();
         }
 
         /// <summary>

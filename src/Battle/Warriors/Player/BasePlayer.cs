@@ -79,6 +79,8 @@ namespace Cyvatar.src.Battle.Warriors.Player
             auraCharge = new AuraCharge(Coo);
             forceField = new ForceFieldBarrier(Coo);
             HitBox = new Rectangle((int)Coo.X, (int)Coo.Y+100, 160, 120);
+
+            _HitDisplayer?.UpdateCoordinates(X, Y + 1); // Y+1 Makes the hits appear higher
         }
 
         /// <summary>
@@ -101,7 +103,8 @@ namespace Cyvatar.src.Battle.Warriors.Player
             auraCharge?.UpdateCoordinates(Coo);
             forceField?.UpdateCoordinates(Coo);
 
-            HitValues.Clear();
+            _HitDisplayer?.UpdateCoordinates(X, Y+1);  // Y+1 Makes the hits appear higher
+
             HitBox = new Rectangle((int)Coo.X, (int)Coo.Y + 100, 160, 120);
         }
 
