@@ -56,7 +56,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
         #endregion
 
-        private readonly Rectangle _auxBackgroundRect = new Rectangle(160, 10, HpBarMaxSize, 50);
+        private readonly Rectangle _auxBackgroundRect = new Rectangle(170, 10, HpBarMaxSize, 50);
 
 
         public HUD(AttackPlayer player)
