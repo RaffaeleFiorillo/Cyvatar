@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
 using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Warriors.Enemies;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -55,12 +56,7 @@ namespace Cyvatar.src.Battle.Warriors
 
         protected static readonly string BaseImagesPath = Path.Combine("Battle", "Characters", "Enemies");
 
-        protected static readonly Texture2D HpBarrBorder = GraphicManager.LoadImage(Path.Combine("Battle", "Characters", "Enemies", "HpBarrBorder.png"));
-        protected Vector2 HpBorderCoo;
-        protected Rectangle HpRectangle;
-        protected Color HpColor = Color.Green;
-        protected float MaxHp = 100;
-        protected int HpMaxHeight = 100;
+        protected HpBar _HpBar;
 
         protected AttackMoveSet MoveSet;
         protected float AttackingProbability;
@@ -87,14 +83,8 @@ namespace Cyvatar.src.Battle.Warriors
 
             _HitDisplayer?.UpdateCoordinates(X, Y);
 
-            UpdateHpBarPosition();
+            _HpBar?.UpdatePosition(Coo);
         }
-
-        /// <summary>
-        /// Updates the position of the Enemy's Hp Bar. Must be called at the end of every UpdateAfterMovement() method. 
-        /// Remember to put it at the end of the method, so that it reflects the changes made to the Coo property.
-        /// </summary>
-        public abstract void UpdateHpBarPosition();
 
         /// <summary>
         /// Moving logic of the enemy
@@ -105,23 +95,12 @@ namespace Cyvatar.src.Battle.Warriors
         public override void AddHp(float value)
         {
             Hp += value;
+            _HpBar.UpdateHpBar(Hp);
             // Debug.WriteLine($"Hit! Remaining {Hp}");
-
-            float hpPercentage = Hp / MaxHp;
-            if (hpPercentage >= 0.75)
-                HpColor = Color.Green;
-            else if (hpPercentage >= 0.35)
-                HpColor = Color.Orange;
-            else
-                HpColor = Color.Red;
 
             State = Hp <= 0 ? EnemyState.Dead : EnemyState.Idle;
 
             MoveSet?.EndAttackState();
-
-            int originalBottom = HpRectangle.Bottom;
-            HpRectangle.Height = (int)(hpPercentage * MaxHp);
-            HpRectangle.Y = originalBottom - HpRectangle.Height;
         }
 
         public override void TakeDamage(Damage damage)
@@ -165,8 +144,7 @@ namespace Cyvatar.src.Battle.Warriors
 
         public override void Draw()
         {
-            GraphicManager.DrawRectangle(HpRectangle, HpColor);
-            GraphicManager.Draw(HpBarrBorder, HpBorderCoo);
+            _HpBar.Draw();
 
             switch (State)
             {
@@ -193,7 +171,7 @@ namespace Cyvatar.src.Battle.Warriors
             IdleImage?.Dispose();
             DeathAnimation?.Dispose();
             MoveSet?.Dispose();
-            HpBarrBorder?.Dispose();
+            _HpBar?.Dispose();
         }
     }
 }

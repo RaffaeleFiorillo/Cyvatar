@@ -1,4 +1,5 @@
 ﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Warriors.Enemies;
 using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman;
 using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Utils.Movement;
@@ -11,19 +12,18 @@ namespace Cyvatar.src.Battle.Warriors
     public class ShamanGoblin : Goblin
     {
         private const float _imageScale = 2.2f;
+        private const float _maxHp = 100;
 
         public ShamanGoblin() : base(
             GoblinType.ShamanGoblin,
             7, // Random.RandRanget(5, 8),
             Utils.Random.RandRange(0, 3),
             _imageScale,
-            100
+            _maxHp
         )
         {
             MoveSet = new ShamanGoblinMoveSet(this, _imageScale);
             DeathAnimation = new ShamanGoblinDeathAnimation(Coo, _imageScale);
-
-            MaxHp = 100;
 
             var movement = new RandomMovement(this, Coo);
             movement.XMovingProbability = 0.025f;
@@ -32,6 +32,8 @@ namespace Cyvatar.src.Battle.Warriors
             Movement = movement;
 
             AttackingProbability = 0.015f;
+
+            _HpBar = new HpBar(Coo, new Vector2(150, 100), _maxHp);
         }
 
         public override void UpdateAfterMovement()
@@ -41,16 +43,6 @@ namespace Cyvatar.src.Battle.Warriors
 
             HitBox.X = (int)Coo.X + 40;
             HitBox.Y = (int)Coo.Y + 90;
-        }
-
-        public override void UpdateHpBarPosition()
-        {
-            HpBorderCoo.X = (int)(Coo.X + (IdleImage?.Width ?? 200) + 20);
-            HpBorderCoo.Y = (int)Coo.Y + 100;
-
-            HpRectangle.X = (int)HpBorderCoo.X;
-            HpRectangle.Y = (int)HpBorderCoo.Y;
-            HpRectangle.Y = (int)HpBorderCoo.Y + (HpMaxHeight - HpRectangle.Height);
         }
 
         public override void AddHp(float value)

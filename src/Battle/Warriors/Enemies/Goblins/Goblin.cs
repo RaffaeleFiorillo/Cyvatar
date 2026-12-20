@@ -22,9 +22,7 @@ namespace Cyvatar.src.Battle.Warriors
             Type = type;
             IdleImage = GraphicManager.LoadImage(Path.Combine(FullImagesPath, "Idle.png"), scale: imageScale);
             UpdateAfterMovement();
-            HitBox = new Rectangle((int)Coo.X + 20, (int)Coo.Y + 30, 100, 120);
-            HpBorderCoo = new Vector2((int)Coo.X + IdleImage.Width + 20, (int)Coo.Y + 5);
-            HpRectangle = new Rectangle((int)HpBorderCoo.X, (int)HpBorderCoo.Y, 17, 100);   
+            HitBox = new Rectangle((int)Coo.X + 20, (int)Coo.Y + 30, 100, 120); 
         }
     }
 }

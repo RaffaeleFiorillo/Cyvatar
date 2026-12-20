@@ -1,10 +1,11 @@
-﻿using Cyvatar.src.Utils.Animations;
+﻿using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Warriors.Enemies;
+using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer;
+using Cyvatar.src.Utils;
+using Cyvatar.src.Utils.Animations;
+using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
 using System.IO;
-using Cyvatar.src.Utils;
-using Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer;
-using Cyvatar.src.Battle.Attacks;
-using Cyvatar.src.Utils.Movement;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -12,18 +13,18 @@ namespace Cyvatar.src.Battle.Warriors
     public class ArcherGoblin : Goblin
     {
         private const float _imageScale = 2.2f;
+        private const float _maxHp = 100;
 
         public ArcherGoblin() : base(
             GoblinType.ArcherGoblin,
             Random.RandRange(5, 8),
             Random.RandRange(0, 3),
             _imageScale,
-            100
+            _maxHp
         )
         {
             MoveSet = new ArcherGoblinMoveSet(this, _imageScale);
             DeathAnimation = new ArrowGoblinDeathAnimation(Coo, _imageScale);
-            MaxHp = 100;
 
             var movement = new RandomMovement(this, Coo);
             movement.XMovingProbability = 0.025f;
@@ -33,6 +34,8 @@ namespace Cyvatar.src.Battle.Warriors
 
             AttackingProbability = 0.015f;
             HitBox.Width = 70;
+
+            _HpBar = new HpBar(Coo, new Vector2(170, 35), _maxHp);
         }
 
         public override void UpdateAfterMovement()
@@ -42,16 +45,6 @@ namespace Cyvatar.src.Battle.Warriors
 
             HitBox.X = (int)Coo.X + 80;
             HitBox.Y = (int)Coo.Y + 30;
-        }
-
-        public override void UpdateHpBarPosition()
-        {
-            HpBorderCoo.X = (int)(Coo.X + (IdleImage?.Width ?? 200) + 20);
-            HpBorderCoo.Y = (int)Coo.Y + 50;
-
-            HpRectangle.X = (int)HpBorderCoo.X;
-            HpRectangle.Y = (int)HpBorderCoo.Y;
-            HpRectangle.Y = (int)HpBorderCoo.Y + (HpMaxHeight - HpRectangle.Height);
         }
 
         public override void AddHp(float value)
