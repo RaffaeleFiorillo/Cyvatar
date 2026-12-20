@@ -10,8 +10,7 @@ namespace Cyvatar.src.Utils.Animations
     /// </summary>
     public abstract class BoomerangAnimation : FrameAnimation
     {
-        protected float LastFrameWaitingTime = 0;
-        protected readonly float LastFrameTotalWaitingTime;
+        protected Timer LastFrameTimer;
         public bool GoingForward = true;
         public bool AtMiddlePoint = false;
 
@@ -24,7 +23,7 @@ namespace Cyvatar.src.Utils.Animations
             float imageScale = 1
         ) : base(framesPath, initialPosition, framesCount, frameSpeed, imageScale)
         {
-            LastFrameTotalWaitingTime = lastFrameWaitingTime;
+            LastFrameTimer = new Timer(lastFrameWaitingTime);
             Reset();
         }
 
@@ -47,17 +46,16 @@ namespace Cyvatar.src.Utils.Animations
 
             AtMiddlePoint = true;
 
-            LastFrameWaitingTime -= GameScene.dt;
-            if (LastFrameWaitingTime <= 0)
-            {
-                AtMiddlePoint = false;
-                _currentFrame -= _frameSpeed * GameScene.dt;
+            LastFrameTimer.Update();
+            if (!LastFrameTimer.HasEnded) return;
 
-                if (_currentFrame <= 0)
-                {
-                    _currentFrame = 0;
-                    HasEnded = true;
-                }
+            AtMiddlePoint = false;
+            _currentFrame -= _frameSpeed * GameScene.dt;
+
+            if (_currentFrame <= 0)
+            {
+                _currentFrame = 0;
+                HasEnded = true;
             }
         }
 
@@ -66,7 +64,7 @@ namespace Cyvatar.src.Utils.Animations
             base.Reset();
             GoingForward = true;
             AtMiddlePoint = false;
-            LastFrameWaitingTime = LastFrameTotalWaitingTime;
+            LastFrameTimer?.Reset();
             HasEnded = false;
         }
     }

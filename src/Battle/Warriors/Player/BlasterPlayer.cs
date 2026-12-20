@@ -37,7 +37,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         // Attack mode 1: Big Bolt of Electricity
         private void AttackMode1()
         {
-            ShootingCurrentCooldownTime = BoltBullet.CooldownTime;
+            AttackCooldown.Reset(BoltBullet.CooldownTime);
             BattleField.Interactables.Add(new BoltBullet(Coo, Y, WeaponLevel));
             AddEnergy(-BoltBullet.EnergyCost);
         }
@@ -45,7 +45,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         // Attack mode 2: Electron Bullet
         private void AttackMode2()
         {
-            ShootingCurrentCooldownTime = ElectronBullet.CooldownTime;
+            AttackCooldown.Reset(ElectronBullet.CooldownTime);
             BattleField.Interactables.Add(new ElectronBullet(Coo, Y, WeaponLevel));
             AddEnergy(-ElectronBullet.EnergyCost);
         }
@@ -53,7 +53,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         // Attack mode 3: Quantum Bullet
         private void AttackMode3()
         {
-            ShootingCurrentCooldownTime = QuantumBullet.CooldownTime;
+            AttackCooldown.Reset(QuantumBullet.CooldownTime);
             BattleField.Interactables.Add(new QuantumBullet(Coo, Y, WeaponLevel));
             AddEnergy(-QuantumBullet.EnergyCost);
         }
@@ -78,10 +78,10 @@ namespace Cyvatar.src.Battle.Warriors.Player
             base.Attack();
 
             // There is a pause between each attack
-            if (ShootingCurrentCooldownTime <= 0 && Energy > 0)
+            if (AttackCooldown.HasEnded && Energy > 0)
             {
                 AttackModes[CurrentAttackMode]();
-                AttackEnergyChargingCooldownTime = AttackEnergyChargingMaxTime;
+                EnergyRegenerationAfterAttackCooldown.Reset();
 
                 // Remove bullets that have left the screen
                 BattleField.Interactables.RemoveAll(damager => damager.Coo.X >= GameSceneManager.ScreenWidth);
@@ -92,7 +92,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             base.Update();
             // Reduce shooting cooldown
-            ShootingCurrentCooldownTime -= GameScene.dt;
+            AttackCooldown.Update();
         }
     }
 }

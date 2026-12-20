@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using Cyvatar.src.Battle.Interactables;
 using Cyvatar.src.Battle.Warriors.Enemies;
+using Cyvatar.src.Utils;
 
 
 namespace Cyvatar.src.Battle.Warriors
@@ -60,7 +61,7 @@ namespace Cyvatar.src.Battle.Warriors
 
         protected AttackMoveSet MoveSet;
         protected float AttackingProbability;
-        public float AttackingCooldownTime;
+        public Timer AttackCooldown = new Timer(1);
 
         /// <summary>
         /// Flag that indicates if the Enemy should be Removed from the Battle Field.
@@ -69,7 +70,7 @@ namespace Cyvatar.src.Battle.Warriors
         protected SimpleAnimation DeathAnimation;
 
         protected NPCMovement Movement;
-        protected float MovingCooldownTime { get => Movement.MovingCooldownTime; set { Movement.MovingCooldownTime = value; } }
+        protected Timer MovementCooldown { get => Movement.Cooldown; set { Movement.Cooldown = value; } }
 
         #endregion Properties
 
@@ -116,7 +117,7 @@ namespace Cyvatar.src.Battle.Warriors
         {
             base.Update();
 
-            MovingCooldownTime -= GameScene.dt;
+            MovementCooldown.Update();
 
             switch (State)
             {
@@ -133,8 +134,8 @@ namespace Cyvatar.src.Battle.Warriors
                     // When not attacking, the Enemy can move at random
                     if (!MovementIsFrozen) Move();
                     // When not attacking, the attacking cooldown progresses
-                    AttackingCooldownTime -= GameScene.dt;
-                    if (AttackingCooldownTime <= 0 && Utils.Random.RandDouble() <= AttackingProbability)
+                    AttackCooldown.Update();
+                    if (AttackCooldown.HasEnded && Utils.Random.RandDouble() <= AttackingProbability)
                     {
                         State = EnemyState.Attacking;
                     }

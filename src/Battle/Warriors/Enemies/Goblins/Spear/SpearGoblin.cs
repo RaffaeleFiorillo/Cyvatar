@@ -29,7 +29,6 @@ namespace Cyvatar.src.Battle.Warriors
             var movement = new RandomMovement(this, Coo);
             movement.XMovingProbability = 0.025f;
             movement.YMovingProbability = 0.055f;
-            movement.MaxMovingCooldownTime = 1f;
             Movement = movement;
 
             AttackingProbability = 0.005f;

@@ -5,8 +5,8 @@ using System.Collections.Generic;
 using System.IO;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Animations;
-using Cyvatar.src.Battle.Warriors;
 using Cyvatar.src.Utils;
+
 
 namespace Cyvatar.src.Battle.Warriors.Player
 {
@@ -40,27 +40,50 @@ namespace Cyvatar.src.Battle.Warriors.Player
         #region Movement
 
         protected float MovementEnergyCost = 10f;
-        protected float MovementCurrentCooldown = 0f;
-        protected float MovementTotalCooldown = 0.5f;
+        protected Timer MovementCooldown = new Timer(0.5f);
 
         #endregion Movement
 
         #region Energy
 
-        protected float EnergyChargingSpeed = 15f;               // Energy per second
-        protected float EnergyDepletionCooldown = 0f;
-        protected float EnergyDepletionTotalCooldown = 2.0f;
-        protected float BlockEnergyConsumptionSpeed = 20f;       // Energy per second while blocking
-        protected float AttackEnergyChargingCooldownTime = 0f;
-        protected float AttackEnergyChargingMaxTime = 1.5f;
+        /// <summary>
+        /// Energy/second naturally gained when not in EnergyDepletionCooldown.
+        /// </summary>
+        protected float EnergyRegenerationSpeed = 15f;
+
+        /// <summary>
+        /// Amount of time to wait before Energy starts rising again.
+        /// </summary>
+        protected Timer EnergyDepletionCooldown = new Timer(2f);
+
+        /// <summary>
+        /// Energy/second consumed while blocking.
+        /// </summary>
+        protected float BlockEnergyConsumptionSpeed = 20f;
+
+        /// <summary>
+        /// Amount of time to wait before Energy starts rising again after performing an attack.
+        /// </summary>
+        protected Timer EnergyRegenerationAfterAttackCooldown = new Timer(1.5f);
 
         #endregion Energy
 
         #region Mana
 
-        protected float ManaChargingSpeed = 40f;                 // Mana per second while charging
-        protected float ManaDischargingSpeed = 20f;              // Mana per second when not charging
-        protected float ManaConservationInterval = 0f;
+        /// <summary>
+        /// Mana/second gained while charging.
+        /// </summary>
+        protected float ManaChargingSpeed = 40f;
+
+        /// <summary>
+        /// Mana/second lost when not charging.
+        /// </summary>
+        protected float ManaDischargingSpeed = 20f;
+
+        /// <summary>
+        /// Allows the mana to stay in Max Mode for a certain amount of time before discharging.
+        /// </summary>
+        protected Timer MaxManaConservationTimer = new Timer(1.5f);
 
         #endregion Mana
 
@@ -97,7 +120,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         {
             Coo = new Vector2(20+X * 190, Y * -148 + 760);
 
-            MovementCurrentCooldown = MovementTotalCooldown;
+            MovementCooldown.Reset();
             AddEnergy(-MovementEnergyCost);
 
             auraCharge?.UpdateCoordinates(Coo);
@@ -127,7 +150,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
             // Movement only allowed in idle or attack state
             if (State == PlayerState.Idle || State == PlayerState.Attack)
             {
-                if (MovementCurrentCooldown <= 0 && Energy > 0)
+                if (MovementCooldown.HasEnded && Energy > 0)
                 {
                     if (Movement(pressedButtons))
                         return;
@@ -185,16 +208,16 @@ namespace Cyvatar.src.Battle.Warriors.Player
             {
                 Mana = MaxMana;
                 auraCharge.IsAtMaxMana = true;
-                ManaConservationInterval = 1.5f;
+                MaxManaConservationTimer.Reset();
             }
         }
 
         protected virtual void Attack()
         {
-            if (Energy <= 0 && EnergyDepletionCooldown <= EnergyDepletionTotalCooldown * 0.5f)
+            if (Energy <= 0 && EnergyDepletionCooldown.CompletionPercentage >= 0.5f)
             {
                 State = PlayerState.Idle;
-                EnergyDepletionCooldown += GameScene.dt;
+                EnergyDepletionCooldown.Update();
                 return;
             }
 
@@ -218,33 +241,33 @@ namespace Cyvatar.src.Battle.Warriors.Player
 
             forceField.Stop();
             State = PlayerState.Idle;
-            EnergyDepletionCooldown += GameScene.dt;
+            EnergyDepletionCooldown.Update();
         }
 
         #endregion Actions by Input
 
         public override void Update()
         {
-            MovementCurrentCooldown -= GameScene.dt;
-            EnergyDepletionCooldown -= GameScene.dt;
-            AttackEnergyChargingCooldownTime -= GameScene.dt;
+            MovementCooldown.Update();
+            EnergyDepletionCooldown.Update();
+            EnergyRegenerationAfterAttackCooldown.Update();
             auraCharge.Update();
             forceField.Update();
 
             if (State != PlayerState.Charge)
             {
-                ManaConservationInterval -= GameScene.dt;
-                if (ManaConservationInterval <= 0)
+                MaxManaConservationTimer.Update();
+                if (MaxManaConservationTimer.HasEnded)
                     AddMana(-ManaDischargingSpeed * GameScene.dt);
             }
 
             // Energy regeneration
             if (State != PlayerState.Block)
             {
-                if (State == PlayerState.Attack && AttackEnergyChargingCooldownTime > 0)
+                if (State == PlayerState.Attack && !EnergyRegenerationAfterAttackCooldown.HasEnded)
                     return;
 
-                AddEnergy(EnergyChargingSpeed * GameScene.dt);
+                AddEnergy(EnergyRegenerationSpeed * GameScene.dt);
             }
         }
 

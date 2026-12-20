@@ -23,7 +23,7 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Archer
 
         public MultiArrowAttack(Vector2 goblinCoo, float imageScale) : base(
             new ShootAnimation(goblinCoo, imageScale, framespeed: 12, lastFrameTime: 0),
-            2f  // Cooldown time in seconds
+            3f  // Cooldown time in seconds
         )
         { }
 

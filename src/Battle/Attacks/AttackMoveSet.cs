@@ -34,7 +34,7 @@ namespace Cyvatar.src.Battle.Attacks
             // When the attack reaches an end, the Enemy goes back to the Idle state
             MoveSetOwner.State = MoveSetOwner.State == EnemyState.Attacking ? EnemyState.Idle : MoveSetOwner.State;
             // make the enemy wait a certain amount of time before attacking again
-            MoveSetOwner.AttackingCooldownTime = ActiveAttack.CooldownTime;
+            MoveSetOwner.AttackCooldown.Reset(ActiveAttack.CooldownTime);
             HasChosenAttack = false;  // Next time the Enemy enters Attacking state, it chooses again between the available attacks.
             ActiveAttack.Reset();
         }

@@ -14,7 +14,7 @@ namespace Cyvatar.src.Utils.Movement
 
         public override void Update()
         {
-            if (MovingCooldownTime > 0)
+            if (!Cooldown.HasEnded)
                 return;
 
             if (Random.RandDouble() < YMovingProbability)
@@ -23,7 +23,7 @@ namespace Cyvatar.src.Utils.Movement
                 if (newY != Owner.Y && BattleField.IsAllowedOnCell(Owner, Owner.X, newY))
                 {
                     Owner.Y = newY;
-                    MovingCooldownTime = MaxMovingCooldownTime;
+                    Cooldown.Reset();
                     return;
                 }
             }
@@ -34,7 +34,7 @@ namespace Cyvatar.src.Utils.Movement
                 if (newX != Owner.X && BattleField.IsAllowedOnCell(Owner, newX, Owner.Y))
                 {
                     Owner.X = newX;
-                    MovingCooldownTime = MaxMovingCooldownTime;
+                    Cooldown.Reset();
                 }
             }
         }

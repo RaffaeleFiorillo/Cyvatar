@@ -1,10 +1,10 @@
-﻿using Cyvatar.src.Battle.Weapons;
-using Cyvatar.src.Utils;
+﻿using Cyvatar.src.Utils;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.IO;
+
 
 namespace Cyvatar.src.Battle.Warriors.Player
 {
@@ -28,9 +28,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         public int CurrentAttackMode = 0;
         public bool AlreadySwitchedAttackMode = false;
 
-        public float ShootingTotalCooldown = 1.0f;
-        public float ShootingCurrentCooldownTime = 0f;
-
+        public Timer AttackCooldown = new Timer(1);
         private Sound _switchAttackModeSound = new Sound(Path.Combine("Player", "ChangeAmmoSound.wav"));
 
         #endregion
@@ -78,7 +76,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
         public override void AddEnergy(float value)
         {
             // Ignore positive energy gain while depletion cooldown is active
-            if (EnergyDepletionCooldown > 0 && value > 0)
+            if (!EnergyDepletionCooldown.HasEnded && value > 0)
                 return;
 
             float oldEnergy = Energy;
@@ -87,7 +85,7 @@ namespace Cyvatar.src.Battle.Warriors.Player
             // Start cooldown when energy reaches 0
             if (oldEnergy > 0 && Energy <= 0)
             {
-                EnergyDepletionCooldown = EnergyDepletionTotalCooldown;
+                EnergyDepletionCooldown.Reset();
             }
 
             Hud?.UpdateEnergy();
