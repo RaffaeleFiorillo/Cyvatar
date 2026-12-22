@@ -45,6 +45,24 @@ namespace Cyvatar.src.Utils
             return items[RandInt(items.Count)];
         }
 
+        public static T ChooseRandom<T>(IEnumerable<T> items, int count=0)
+        {
+            T selected = default!;
+
+            if (count == 0)
+            {
+                foreach (T item in items)
+                {
+                    count++;
+
+                    if (RandInt(count) == 0)
+                        selected = item;
+                }
+            }
+
+            return selected;
+        }
+
         /// <summary>
         /// Choose an item from a list using weighting probability.
         /// </summary>

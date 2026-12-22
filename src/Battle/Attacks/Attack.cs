@@ -3,6 +3,7 @@ using System;
 using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using Cyvatar.src.Battle.Interactables;
 
 
 namespace Cyvatar.src.Battle.Attacks
@@ -25,6 +26,12 @@ namespace Cyvatar.src.Battle.Attacks
         }
 
         #region Methods
+
+        /// <summary>
+        /// If the Attack can be chosen amond the options of the Warrior's MoveSet.
+        /// </summary>
+        /// <returns></returns>
+        public virtual bool IsAvailable() { return true; }
 
         public virtual void Reset()
         {

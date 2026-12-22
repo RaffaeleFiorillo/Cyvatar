@@ -28,6 +28,7 @@ namespace Cyvatar.src.Battle.Warriors
         /// </summary>
         public bool MovementIsFrozen = false;
 
+        public float MaxHp;
         public float Hp;
 
         protected HitDisplayer _HitDisplayer;
@@ -78,6 +79,7 @@ namespace Cyvatar.src.Battle.Warriors
             X = x;
             Y = y;
             Hp = hp;
+            MaxHp = hp;
             Side = side;
 
             Vector2 hitsCoo = FieldCell.GetCellCenterCoo(X, Y);

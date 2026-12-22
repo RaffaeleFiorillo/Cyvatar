@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.IO;
 using Cyvatar.src.Battle.Interactables;
-using System.Diagnostics;
+using System;
 
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
@@ -57,14 +57,13 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
 
     internal class FireBomb : ParabolicProjectile
     {
-        private static Texture2D Image;
+        private static Texture2D Image = GraphicManager.LoadImage(Path.Combine("Battle", "Weapons", "FireBomb", "FireBomb.png"), scale: 0.5f);
         private const float _speed = 1400;
         private static Damage _Damage = new Damage(80);
 
         public FireBomb(Vector2 initialCoo, int wY) : base(initialCoo, _speed, wY, OriginType.EnemyFire)
         {
             Movement.Coo = new Vector2(initialCoo.X - 20, initialCoo.Y + 50);
-            Image = GraphicManager.LoadImage(Path.Combine("Battle", "Weapons", "FireBomb" ,"FireBomb.png"), scale: 0.5f);
         }
 
         public override Rectangle GetHitbox()
@@ -115,7 +114,8 @@ namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman
 
         protected override void ONStateDraw()
         {
-            GraphicManager.Draw(Image, Coo);
+            float rotation = (float)Math.Atan2(Movement.Speed.Y, Movement.Speed.X) -MathHelper.PiOver2;
+            GraphicManager.Draw(Image, Coo, rotation, inDegrees:false);
         }
 
         public override void Dispose()

@@ -31,6 +31,16 @@ namespace Cyvatar.src
             }
         }
         private static Texture2D _pixel;
+        
+        /// <summary>
+        /// Display a single colored pixel.
+        /// </summary>
+        /// <param name="coo"></param>
+        /// <param name="color"></param>
+        public static void Draw(Vector2 coo, Color color)
+        {
+            Screen.Draw(Pixel, coo, color);
+        }
 
         /// <summary>
         /// Display an image on the Screen.
@@ -53,7 +63,22 @@ namespace Cyvatar.src
             Screen.Draw(image, coo, color);
         }
 
-        public static Texture2D ResizeTexture(Texture2D original, Vector2 newSize)
+        public static void Draw(Texture2D image, Vector2 coo, float angle, bool inDegrees = true)
+        {
+            Screen.Draw(
+                image,
+                coo,
+                null,
+                Color.White,
+                inDegrees ? MathHelper.ToRadians(angle) : angle,
+                new Vector2(image.Width / 2f, image.Height / 2f),
+                1f,  // scale
+                SpriteEffects.None,
+                0f  // layer depth
+            );
+        }
+
+        public static Texture2D ResizeTexture(Texture2D originalTexture, Vector2 newSize)
         {
             int width = (int)newSize.X;
             int height = (int)newSize.Y;
@@ -64,8 +89,8 @@ namespace Cyvatar.src
                 height
             );
 
-            Color[] originalData = new Color[original.Width * original.Height];
-            original.GetData(originalData);
+            Color[] originalData = new Color[originalTexture.Width * originalTexture.Height];
+            originalTexture.GetData(originalData);
 
             Color[] resizedData = new Color[width * height];
 
@@ -73,11 +98,11 @@ namespace Cyvatar.src
             {
                 for (int x = 0; x < width; x++)
                 {
-                    int srcX = x * original.Width / width;
-                    int srcY = y * original.Height / height;
+                    int srcX = x * originalTexture.Width / width;
+                    int srcY = y * originalTexture.Height / height;
 
                     resizedData[y * width + x] =
-                        originalData[srcY * original.Width + srcX];
+                        originalData[srcY * originalTexture.Width + srcX];
                 }
             }
             resized.SetData(resizedData);
@@ -85,10 +110,63 @@ namespace Cyvatar.src
             return resized;
         }
 
-        public static Texture2D ResizeTexture(Texture2D original, float scale)
+        public static Texture2D ResizeTexture(Texture2D originalTexture, float scale)
         {
-            Vector2 newSize = new Vector2((original.Width * scale), (original.Height * scale));
-            return ResizeTexture(original, newSize);
+            Vector2 newSize = new Vector2((originalTexture.Width * scale), (originalTexture.Height * scale));
+            return ResizeTexture(originalTexture, newSize);
+        }
+
+        public static Texture2D RotateTexture(Texture2D originalTexture, float angleDegrees)
+        {
+            float angle = MathHelper.ToRadians(angleDegrees);
+            int originalWidth = originalTexture.Width;
+            int originalHeight = originalTexture.Height;
+            float cosA = (float)Math.Cos(angle);
+            float sinA = (float)Math.Sin(angle);
+
+            float cos = Math.Abs(cosA);
+            float sin = Math.Abs(sinA);
+
+            int newWidth = (int)(Math.Ceiling(originalWidth*cos + originalHeight*sin));
+            int newHeight = (int)(Math.Ceiling(originalWidth * sin + originalHeight * cos));
+
+            Color[] originalColorData = new Color[originalWidth * originalHeight];
+            originalTexture.GetData(originalColorData);
+
+            Color[] newColorData = new Color[newWidth * newHeight];
+
+            float originX = originalWidth * 0.5f;
+            float originY = originalHeight * 0.5f;
+            float newOriginX = newWidth * 0.5f;
+            float newOriginY = newHeight * 0.5f;
+
+            for (int y=0; y<newHeight; y++)
+            {
+                for (int x = 0; x < newWidth; x++)
+                {
+                    // Translate so that the center is at (0, 0)
+                    float dx = x - newOriginX;
+                    float dy = y - newOriginY;
+
+                    // Inverse rotation to find the corresponding source pixel
+                    float srcX = dx*cosA + dy*sinA + originX;
+                    float srcY = -dx*sinA + dy*cosA + originY;
+
+                    // Nearest-neighbor sampling
+                    int sX = (int)Math.Round(srcX);
+                    int sY = (int)Math.Round(srcY);
+
+                    if (sX >= 0 && sX < originalWidth && sY >= 0 && sX < originalHeight)
+                        newColorData[y * newWidth + x] = originalColorData[sY * originalWidth + sX];
+                    else
+                        newColorData[y * newWidth + x] = Color.Transparent;
+                }
+            }
+
+            Texture2D newTexture = new Texture2D(GameGraphicsDevice, newWidth, newHeight);
+            newTexture.SetData(newColorData);
+
+            return newTexture;
         }
 
         /// <summary>

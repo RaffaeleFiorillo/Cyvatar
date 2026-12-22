@@ -41,5 +41,5 @@ This table shows stuff to be done in the future (to expand the game or to fix bu
 -------------------------------------------------------------------------------------------------------------------------
   18 | Add some Spells for the Shaman (Shield, AttackBuff,...)                           | Pendent |      5       |  6  |
 -------------------------------------------------------------------------------------------------------------------------
-  19 | Following the way of [17], make everithing a component                            | Pendent |      5       |  7  |
+  19 | Following the way of [17], make everithing a component                            |  Done   |      5       |  7  |
 -------------------------------------------------------------------------------------------------------------------------

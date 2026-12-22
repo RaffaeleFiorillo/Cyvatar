@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 
 namespace Cyvatar.src.Battle.Attacks
@@ -12,7 +13,8 @@ namespace Cyvatar.src.Battle.Attacks
 
         protected Enemy MoveSetOwner;
 
-        protected List<Attack> MoveSet = new List<Attack>();
+        protected List<Attack> ActiveMoveSet { get => MoveSet.Where(a => a.IsAvailable()).ToList();}
+        protected List<Attack> MoveSet { get; set; } = new List<Attack>();
 
         protected Attack ActiveAttack { get => MoveSet.Count > 0 ? MoveSet[_activeAttackIndex] : null; }
         protected int _activeAttackIndex = 0;
@@ -52,7 +54,7 @@ namespace Cyvatar.src.Battle.Attacks
             // If an attack has not yet been chosen, then choose one.
             if (!HasChosenAttack)
             {
-                _activeAttackIndex = Utils.Random.RandInt(MoveSet.Count);
+                _activeAttackIndex = Utils.Random.RandInt(ActiveMoveSet.Count);
                 HasChosenAttack = true;
                 // Debug.WriteLine($"Has chosen attack {_activeAttackIndex}");
             }

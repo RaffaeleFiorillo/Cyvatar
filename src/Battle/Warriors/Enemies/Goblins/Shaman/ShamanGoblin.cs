@@ -76,6 +76,7 @@ namespace Cyvatar.src.Battle.Warriors
         public ShamanGoblinMoveSet(Enemy moveSetOwner, float imageScale) : base(moveSetOwner)
         {
             MoveSet.Add(new FireBombAttack(moveSetOwner.Coo, imageScale));
+            MoveSet.Add(new HealingSpellAttack(moveSetOwner.Coo, imageScale));
             // MoveSet.Add(new MagicShieldAttack(moveSetOwner.Coo, imageScale));
         }
     }

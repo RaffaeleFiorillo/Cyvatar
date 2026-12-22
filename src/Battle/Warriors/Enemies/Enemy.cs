@@ -96,12 +96,13 @@ namespace Cyvatar.src.Battle.Warriors
         public override void AddHp(float value)
         {
             Hp += value;
+            if (Hp > MaxHp) Hp = MaxHp;
             _HpBar.UpdateHpBar(Hp);
             // Debug.WriteLine($"Hit! Remaining {Hp}");
 
             State = Hp <= 0 ? EnemyState.Dead : EnemyState.Idle;
 
-            MoveSet?.EndAttackState();
+            if (value < 0) MoveSet?.EndAttackState();
         }
 
         public override void TakeDamage(Damage damage)
