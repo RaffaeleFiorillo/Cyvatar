@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Warriors

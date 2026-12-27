@@ -2,6 +2,7 @@
 using Cyvatar.src.Utils;
 using System.Collections.Generic;
 using System.Linq;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Warriors

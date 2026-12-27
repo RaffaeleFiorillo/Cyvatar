@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Cyvatar.src.Battle.Fields;
+using Microsoft.Xna.Framework;
 
 
 namespace Cyvatar.src.Battle.Interactables

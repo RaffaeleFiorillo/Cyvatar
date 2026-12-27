@@ -1,4 +1,5 @@
-﻿using Cyvatar.src.Battle.Interactables;
+﻿using Cyvatar.src.Battle.Fields;
+using Cyvatar.src.Battle.Interactables;
 using Cyvatar.src.Battle.Warriors;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils;

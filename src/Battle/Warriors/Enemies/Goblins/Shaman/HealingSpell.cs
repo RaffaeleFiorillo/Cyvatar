@@ -1,15 +1,13 @@
 ﻿using Cyvatar.src.Battle.Animations;
 using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Fields;
 using Cyvatar.src.Battle.Interactables;
-using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
 
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Shaman

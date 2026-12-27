@@ -15,10 +15,10 @@ namespace Cyvatar.src.Battle.Warriors
         private const float _imageScale = 2.2f;
         private const float _maxHp = 100;
 
-        public ArcherGoblin() : base(
+        public ArcherGoblin(int x, int y) : base(
             GoblinType.ArcherGoblin,
-            Random.RandRange(5, 8),
-            Random.RandRange(0, 3),
+            x,
+            y,
             _imageScale,
             _maxHp
         )

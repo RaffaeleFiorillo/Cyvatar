@@ -3,6 +3,7 @@ using Cyvatar.src.Utils.Animations;
 using Microsoft.Xna.Framework;
 using System.IO;
 using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Warriors.Enemies.Goblins.Spear

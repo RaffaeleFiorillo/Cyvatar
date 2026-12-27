@@ -3,6 +3,7 @@ using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Battle.Warriors;
 using System;
 using Microsoft.Xna.Framework;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Effects

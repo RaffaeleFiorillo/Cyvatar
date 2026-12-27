@@ -3,16 +3,17 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System.Threading.Tasks;
-using Cyvatar.src.Battle;
 using Cyvatar.src.Utils;
 using System.Diagnostics;
+using Cyvatar.src.Battle.Fields;
+
 
 namespace Cyvatar.src.GameScenes
 {
     public class BattleScene : GameScene
     {
         public static SpriteFont HpFont;
-        public static BattleField Field = new BattleField();
+        public static BattleField Field = new BattleField(typeof(RandomFieldGenerator));
 
         // Transition control
         private GameSceneLink _nextScene;

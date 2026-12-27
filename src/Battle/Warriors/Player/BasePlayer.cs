@@ -6,6 +6,7 @@ using System.IO;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Utils;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Warriors.Player

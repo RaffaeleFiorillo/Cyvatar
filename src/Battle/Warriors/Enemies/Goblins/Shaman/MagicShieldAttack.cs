@@ -1,5 +1,6 @@
 ﻿using Cyvatar.src.Battle.Animations;
 using Cyvatar.src.Battle.Attacks;
+using Cyvatar.src.Battle.Fields;
 using Cyvatar.src.Battle.Interactables;
 using Cyvatar.src.Utils;
 using Cyvatar.src.Utils.Movement;

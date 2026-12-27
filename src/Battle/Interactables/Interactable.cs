@@ -1,4 +1,5 @@
-﻿using Cyvatar.src.Battle.Warriors;
+﻿using Cyvatar.src.Battle.Fields;
+using Cyvatar.src.Battle.Warriors;
 using Cyvatar.src.Utils.Animations;
 using Cyvatar.src.Utils.Movement;
 using Microsoft.Xna.Framework;

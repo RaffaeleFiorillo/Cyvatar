@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Cyvatar.src.GameScenes;
 using Cyvatar.src.Battle.Weapons.Blaster;
 using Cyvatar.src.Battle.Interactables;
+using Cyvatar.src.Battle.Fields;
 
 
 namespace Cyvatar.src.Battle.Warriors.Player

@@ -15,10 +15,10 @@ namespace Cyvatar.src.Battle.Warriors
         private const float _imageScale = 2.2f;
         private const float _maxHp = 100;
 
-        public SpearGoblin() : base(
+        public SpearGoblin(int x, int y) : base(
             GoblinType.SpearGoblin,
-            5, // Random.RandRanget(5, 8),
-            Random.RandRange(0, 3),
+            x,
+            y,
             _imageScale,
             _maxHp
         )

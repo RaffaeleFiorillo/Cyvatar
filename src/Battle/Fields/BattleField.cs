@@ -11,24 +11,25 @@ using System.IO;
 using System.Linq;
 
 
-namespace Cyvatar.src.Battle
+namespace Cyvatar.src.Battle.Fields
 {
     public class BattleField : IDisposable
     {
         #region Properties
-
+        private FieldGenerator Generator;
         public const int ColumnCount = 10;
         public const int RowCount = 4;
         public static List<List<FieldCell>> Grid = new List<List<FieldCell>>();
 
         // Game Actors
-        private BasePlayer _player;
+        private BasePlayer Player;
         // private EnemyGenerator _enemyGenerator;
         public static List<Enemy> Enemies = new List<Enemy>();
         public static List<Interactable> Interactables = new List<Interactable>();
         public static List<FieldCellEffect> FieldEffects = new List<FieldCellEffect>();
 
         // Assets
+        public string Name;
         private Texture2D _background;
         private Texture2D _gridImage;
         private Vector2 _gridCoo = new Vector2(0, 430);
@@ -37,16 +38,17 @@ namespace Cyvatar.src.Battle
 
         #endregion Properties
 
-        public BattleField()
+        public BattleField(Type fieldGeneratorType)
         {
-            List<Type> enemyTypes = new List<Type>() { typeof(Goblin) };
+            Generator = (FieldGenerator)Activator.CreateInstance(fieldGeneratorType, this);
+
             for (int x = 0; x < ColumnCount; x++)
             {
                 List<FieldCell> column = new List<FieldCell>();
 
                 for (int y = 0; y < RowCount; y++)
                 {
-                    var cellSide = x < (int)ColumnCount / 2 ? FieldSide.Player : FieldSide.Enemy;
+                    var cellSide = x < ColumnCount / 2 ? FieldSide.Player : FieldSide.Enemy;
                     column.Add(new FieldCell(x, y, cellSide));
                 }
                     
@@ -69,26 +71,13 @@ namespace Cyvatar.src.Battle
 
         public void Load()
         {
+            Generator.GenerateBattleField();
+
             // === Load images (runtime loading style) ===
-            _background = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Field.png"));
+            _background = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", Name, "Field.png"));
             _gridImage = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "Grid.png"));
-            _frontBase = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", "GrassField", "Base.png"));
+            _frontBase = GraphicManager.LoadImage(Path.Combine("Battle", "Fields", Name, "Base.png"));
             _frontBaseCoo = new Vector2(0, GameSceneManager.ScreenHeight - _frontBase.Height);
-
-            // Create player
-            _player = new BlasterPlayer();
-            Grid[_player.X][_player.Y].warrior = _player;
-
-            // Field.PrintGrid();
-
-            AddToBattleField(new SpearGoblin());
-            // AddToBattleField(new ArcherGoblin());
-            AddToBattleField(new ArcherGoblin());
-            AddToBattleField(new ShamanGoblin());
-            AddToBattleField(new ShamanGoblin());
-
-            // AddToBattleField(new LavaFloorEffect(0, 0));
-            // AddToBattleField(new LavaFloorEffect(6, 2));
         }
 
         #region Warrior
@@ -97,9 +86,11 @@ namespace Cyvatar.src.Battle
         /// If the Warrior is an Enemy, it is also added to the active Enemies (the list BattleField.Enemies).
         /// </summary>
         /// <param name="warrior"></param>
-        public static void AddToBattleField(Warrior warrior)
+        public void AddToBattleField(Warrior warrior)
         {
             if (warrior is Enemy) Enemies.Add((Enemy)warrior);
+            else Player = (BasePlayer)warrior;
+            
             Grid[warrior.X][warrior.Y].warrior = warrior; // Add warrior to grid (specific cell)
         }
 
@@ -180,8 +171,8 @@ namespace Cyvatar.src.Battle
         public void Update(List<string> pressedButtons)
         {
             // Player actions
-            _player.Act(pressedButtons);
-            _player.Update();
+            Player.Act(pressedButtons);
+            Player.Update();
 
             foreach (var enemy in Enemies) { enemy.Update(); }
             foreach (var effect in FieldEffects) { effect.Update(); }
@@ -208,9 +199,9 @@ namespace Cyvatar.src.Battle
                 interactable.Update();
 
                 // Collision Logic for Enemy-Damager
-                if (_player.Y == interactable.Y && _player.CollidesWith(interactable.GetHitbox()))
+                if (Player.Y == interactable.Y && Player.CollidesWith(interactable.GetHitbox()))
                 {
-                    interactable.ApplyHitEffect(_player);
+                    interactable.ApplyHitEffect(Player);
                 }
             }
 
@@ -241,7 +232,7 @@ namespace Cyvatar.src.Battle
             // For the depth to be accurate, the drawing order of the rows is top -> bottom
             for (int y= RowCount+1; y >= -1; y--)  // There is an extra layer of depth
             {
-                if (_player.Y == y) _player.Draw();
+                if (Player.Y == y) Player.Draw();
 
                 // Drawing the Enemies
                 foreach (var enemy in Enemies.Where(e => e.Y == y)) { enemy.Draw(); }
@@ -267,7 +258,7 @@ namespace Cyvatar.src.Battle
             foreach (var damager in Interactables) damager.Dispose();
             Interactables.Clear();
 
-            _player?.Dispose();
+            Player?.Dispose();
         }
     }
 
